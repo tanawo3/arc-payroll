@@ -304,6 +304,7 @@ export default function Home() {
 
   return (
     <div className="h-screen w-screen bg-[#020617] text-[#94a3b8] font-sans selection:bg-[#38bdf8]/30 selection:text-white overflow-hidden flex flex-col relative cursor-none">
+      <style dangerouslySetInnerHTML={{__html: `*, *::before, *::after { cursor: none !important; }`}} />
       <CustomCursor />
       <AuroraBackground />
       
@@ -491,7 +492,7 @@ export default function Home() {
                           <input 
                             type="text" 
                             placeholder="0x..." 
-                            className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] font-mono cursor-text"
+                            className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] font-mono"
                             value={invoicePayer}
                             onChange={(e) => setInvoicePayer(e.target.value)}
                           />
@@ -501,7 +502,7 @@ export default function Home() {
                           <input 
                             type="text" 
                             placeholder="0.00" 
-                            className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] font-mono cursor-text"
+                            className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] font-mono"
                             value={invoiceAmount}
                             onChange={(e) => setInvoiceAmount(e.target.value)}
                           />
@@ -511,7 +512,7 @@ export default function Home() {
                           <input 
                             type="text" 
                             placeholder="e.g. Q3 Design Retainer" 
-                            className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] cursor-text"
+                            className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155]"
                             value={invoiceDesc}
                             onChange={(e) => setInvoiceDesc(e.target.value)}
                           />
@@ -556,7 +557,7 @@ export default function Home() {
                               <input 
                                 type="text" 
                                 placeholder="bytes32 hash" 
-                                className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] font-mono cursor-text"
+                                className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] font-mono"
                                 value={activeInvoiceId}
                                 onChange={(e) => setActiveInvoiceId(e.target.value)}
                               />
