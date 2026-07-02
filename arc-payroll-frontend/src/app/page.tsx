@@ -307,7 +307,7 @@ export default function Home() {
   };
 
   return (
-    <div className="h-screen w-screen bg-[#020617] text-[#94a3b8] font-sans selection:bg-[#38bdf8]/30 selection:text-white overflow-hidden flex flex-col relative cursor-default">
+    <div className="h-screen w-screen bg-[#020617] text-[#94a3b8] font-sans selection:bg-[#38bdf8]/30 selection:text-white overflow-hidden flex flex-col relative cursor-none">
       <CustomCursor />
       <AuroraBackground />
       
