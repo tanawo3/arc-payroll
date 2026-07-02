@@ -6,7 +6,7 @@ import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { InvoiceRegistryABI, InvoiceRegistryBytecode } from "../contracts/InvoiceRegistry";
 import { PayrollEscrowABI, PayrollEscrowBytecode } from "../contracts/PayrollEscrow";
 import { parseUnits, encodeFunctionData, decodeEventLog } from "viem";
-import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useMotionTemplate } from "framer-motion";
 import { 
   ArrowRight,
   ShieldCheck, 
@@ -29,16 +29,74 @@ const usdcAbi = [{
   "type": "function"
 }];
 
-// 3D Tilt Card Component for Interactive Hover Effects
+// Custom Cursor Component (Trail Effect)
+function CustomCursor() {
+  const cursorX = useMotionValue(-100);
+  const cursorY = useMotionValue(-100);
+  
+  const springConfig = { damping: 25, stiffness: 700 };
+  const cursorXSpring = useSpring(cursorX, springConfig);
+  const cursorYSpring = useSpring(cursorY, springConfig);
+
+  useEffect(() => {
+    const moveCursor = (e: MouseEvent) => {
+      cursorX.set(e.clientX - 16); 
+      cursorY.set(e.clientY - 16);
+    };
+    window.addEventListener('mousemove', moveCursor);
+    return () => window.removeEventListener('mousemove', moveCursor);
+  }, [cursorX, cursorY]);
+
+  return (
+    <motion.div
+      className="fixed top-0 left-0 w-8 h-8 rounded-full border border-[#38bdf8]/40 bg-[#38bdf8]/10 pointer-events-none z-[9999] backdrop-blur-[2px] hidden md:block mix-blend-screen"
+      style={{
+        x: cursorXSpring,
+        y: cursorYSpring,
+      }}
+    />
+  );
+}
+
+// Ambient Aurora Background
+function AuroraBackground() {
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+      <motion.div
+        animate={{
+          scale: [1, 1.2, 1],
+          opacity: [0.05, 0.08, 0.05],
+          x: [0, 100, 0],
+          y: [0, -50, 0],
+        }}
+        transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute top-[-20%] left-[-10%] w-[50vw] h-[50vw] bg-[#38bdf8] rounded-full blur-[120px]"
+      />
+      <motion.div
+        animate={{
+          scale: [1, 1.3, 1],
+          opacity: [0.03, 0.06, 0.03],
+          x: [0, -100, 0],
+          y: [0, 100, 0],
+        }}
+        transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute bottom-[-20%] right-[-10%] w-[60vw] h-[60vw] bg-[#818cf8] rounded-full blur-[150px]"
+      />
+    </div>
+  );
+}
+
+// 3D Tilt Card with Reactive Spotlight Glow
 function TiltCard({ children, className }: { children: React.ReactNode, className?: string }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   
-  // Spring physics for smooth return
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  
   const mouseXSpring = useSpring(x, { stiffness: 150, damping: 20 });
   const mouseYSpring = useSpring(y, { stiffness: 150, damping: 20 });
   
-  // Transform mapped coordinates to subtle rotation angles
   const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["5deg", "-5deg"]);
   const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-5deg", "5deg"]);
   
@@ -47,11 +105,14 @@ function TiltCard({ children, className }: { children: React.ReactNode, classNam
     const width = rect.width;
     const height = rect.height;
     
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
+    const mX = e.clientX - rect.left;
+    const mY = e.clientY - rect.top;
     
-    const xPct = mouseX / width - 0.5;
-    const yPct = mouseY / height - 0.5;
+    mouseX.set(mX);
+    mouseY.set(mY);
+    
+    const xPct = mX / width - 0.5;
+    const yPct = mY / height - 0.5;
     
     x.set(xPct);
     y.set(yPct);
@@ -61,6 +122,8 @@ function TiltCard({ children, className }: { children: React.ReactNode, classNam
     x.set(0);
     y.set(0);
   };
+
+  const maskImage = useMotionTemplate`radial-gradient(300px circle at ${mouseX}px ${mouseY}px, rgba(255,255,255,0.15), transparent 80%)`;
   
   return (
     <motion.div
@@ -71,11 +134,17 @@ function TiltCard({ children, className }: { children: React.ReactNode, classNam
       }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`relative will-change-transform ${className}`}
+      className={`relative will-change-transform group ${className}`}
     >
+      {/* Spotlight Hover Glow */}
+      <motion.div
+        className="absolute inset-0 z-0 bg-[#38bdf8] opacity-0 group-hover:opacity-100 transition-opacity duration-700 rounded-[1.5rem] pointer-events-none"
+        style={{ maskImage, WebkitMaskImage: maskImage }}
+      />
+      
       <div 
-        className="w-full h-full flex flex-col pointer-events-auto"
-        style={{ transform: "translateZ(30px)" }} // Pops content out in 3D space
+        className="w-full h-full flex flex-col pointer-events-auto relative z-10"
+        style={{ transform: "translateZ(30px)" }}
       >
         {children}
       </div>
@@ -91,14 +160,12 @@ export default function Home() {
     setMounted(true);
   }, []);
 
-  // Deployment states
   const [registryAddress, setRegistryAddress] = useState<string>("");
   const [escrowAddress, setEscrowAddress] = useState<string>("");
 
   const { deployContract, isPending: isDeploying } = useDeployContract();
   const { writeContractAsync } = useWriteContract();
 
-  // Form states
   const [invoicePayer, setInvoicePayer] = useState("");
   const [invoiceAmount, setInvoiceAmount] = useState("");
   const [invoiceDesc, setInvoiceDesc] = useState("");
@@ -124,7 +191,6 @@ export default function Home() {
             break;
           }
         } catch (e) {
-          // ignore
         }
       }
     }
@@ -208,7 +274,6 @@ export default function Home() {
 
   if (!mounted) return null;
 
-  // Enhanced Advanced Animations
   const fadeUpBlur = {
     hidden: { opacity: 0, y: 40, filter: "blur(10px)", scale: 0.98 },
     visible: (i: number) => ({
@@ -225,7 +290,6 @@ export default function Home() {
     exit: { opacity: 0, y: -20, filter: "blur(10px)", scale: 0.96, transition: { duration: 0.4 } }
   };
 
-  // Staggered text variants
   const heroText = "Instant Digital Twin of Your Payroll";
   const heroWords = heroText.split(" ");
   
@@ -238,34 +302,36 @@ export default function Home() {
   };
   
   const textWord = {
-    hidden: { opacity: 0, y: 20, filter: "blur(8px)" },
-    visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
+    hidden: { opacity: 0, y: 20, filter: "blur(8px)", rotateX: -90 },
+    visible: { opacity: 1, y: 0, filter: "blur(0px)", rotateX: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
   };
 
   return (
-    <div className="h-screen w-screen bg-[#020617] text-[#94a3b8] font-sans selection:bg-[#334155] selection:text-[#cbd5e1] overflow-hidden flex flex-col relative">
+    <div className="h-screen w-screen bg-[#020617] text-[#94a3b8] font-sans selection:bg-[#38bdf8]/30 selection:text-white overflow-hidden flex flex-col relative cursor-default">
+      <CustomCursor />
+      <AuroraBackground />
       
-      {/* Header */}
       <motion.header 
         custom={0} initial="hidden" animate="visible" variants={fadeUpBlur}
-        className="w-full border-b border-[#0f172a] px-8 py-3 flex justify-between items-center bg-[#020617] z-50 flex-shrink-0"
+        className="w-full border-b border-[#0f172a] px-8 py-3 flex justify-between items-center bg-[#020617]/50 backdrop-blur-xl z-50 flex-shrink-0"
       >
         <div className="flex items-center gap-4 group cursor-pointer">
           <motion.div 
-            whileHover={{ rotate: 180 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            whileHover={{ rotate: 180, scale: 1.1, boxShadow: "0px 0px 20px rgba(56, 189, 248, 0.2)" }} 
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-b from-[#0f172a] to-[#020617] border border-[#1e293b]"
           >
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-5 h-5">
-              <path d="M12 2L2 22H7L12 12L17 22H22L12 2Z" fill="#475569" />
-              <path d="M7 22L12 12L17 22H7Z" fill="#1e293b" />
+              <path d="M12 2L2 22H7L12 12L17 22H22L12 2Z" fill="#38bdf8" />
+              <path d="M7 22L12 12L17 22H7Z" fill="#0f172a" />
             </svg>
           </motion.div>
           <div>
-            <h1 className="text-lg font-medium tracking-tight text-[#94a3b8] leading-tight">ARC PAYROLL</h1>
-            <p className="text-[10px] text-[#475569] font-mono tracking-widest uppercase">Digital Twin of Finance</p>
+            <h1 className="text-lg font-medium tracking-tight text-[#e2e8f0] leading-tight">ARC PAYROLL</h1>
+            <p className="text-[10px] text-[#38bdf8] font-mono tracking-widest uppercase opacity-80">Digital Twin of Finance</p>
           </div>
         </div>
-        <div className="[&_button]:!bg-[#0f172a] [&_button]:!border [&_button]:!border-[#1e293b] [&_button]:!text-[#64748b] [&_button]:!rounded-full [&_button]:!px-6 [&_button]:!py-1.5 [&_button]:hover:!bg-[#1e293b] [&_button]:hover:!text-[#94a3b8] [&_button]:transition-all">
+        <div className="[&_button]:!bg-[#0f172a] [&_button]:!border [&_button]:!border-[#1e293b] [&_button]:!text-[#94a3b8] [&_button]:!rounded-full [&_button]:!px-6 [&_button]:!py-1.5 [&_button]:hover:!bg-[#1e293b] [&_button]:hover:!text-white [&_button]:transition-all [&_button]:hover:!border-[#38bdf8]/50 [&_button]:hover:!shadow-[0_0_15px_rgba(56,189,248,0.2)]">
           <ConnectButton chainStatus="icon" showBalance={false} />
         </div>
       </motion.header>
@@ -274,19 +340,20 @@ export default function Home() {
         
         {!isConnected ? (
           <motion.div 
-            className="flex flex-col items-center justify-center text-center space-y-6 max-w-2xl"
+            className="flex flex-col items-center justify-center text-center space-y-6 max-w-2xl relative z-10"
           >
             <motion.div 
               initial={{ opacity: 0, scale: 0.8, filter: "blur(10px)" }}
               animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
               transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#1e293b] bg-[#0f172a]/50 text-[#475569] text-xs font-mono mb-2 uppercase tracking-widest"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#38bdf8]/30 bg-[#38bdf8]/5 text-[#38bdf8] text-xs font-mono mb-2 uppercase tracking-widest backdrop-blur-md shadow-[0_0_20px_rgba(56,189,248,0.1)]"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#475569] opacity-50 animate-pulse"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] opacity-80 animate-pulse"></span>
               System standby
             </motion.div>
 
             <motion.h2 
+              style={{ perspective: 1000 }}
               variants={textContainer} initial="hidden" animate="visible"
               className="text-4xl md:text-6xl font-medium tracking-tighter leading-[1.1] flex flex-wrap justify-center gap-x-[0.25em]"
             >
@@ -295,7 +362,7 @@ export default function Home() {
                 return (
                   <motion.span 
                     key={i} variants={textWord} 
-                    className={`inline-block ${isMuted ? "text-[#334155]" : "text-[#64748b]"}`}
+                    className={`inline-block will-change-transform ${isMuted ? "text-[#475569]" : "text-white"}`}
                   >
                     {word}
                   </motion.span>
@@ -305,28 +372,27 @@ export default function Home() {
 
             <motion.p 
               initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.8 }}
-              className="text-[#475569] text-base max-w-lg font-light"
+              className="text-[#64748b] text-base max-w-lg font-light"
             >
-              Connect your wallet to deploy scalable smart contracts and execute decentralized workflows on the Arc Network.
+              Connect your wallet to deploy scalable smart contracts and execute decentralized workflows on the <span className="text-[#38bdf8] font-medium">Arc Network</span>.
             </motion.p>
           </motion.div>
         ) : (
-          <div className="w-full flex flex-col items-center h-full max-h-[85vh] justify-center">
+          <div className="w-full flex flex-col items-center h-full max-h-[85vh] justify-center relative z-10">
             
-            {/* Wembi Pill Tabs */}
             <motion.div 
               custom={1} initial="hidden" animate="visible" variants={fadeUpBlur}
-              className="flex p-1 space-x-1 bg-[#0f172a]/40 border border-[#1e293b] rounded-full max-w-fit mx-auto mb-6 flex-shrink-0"
+              className="flex p-1 space-x-1 bg-[#0f172a]/80 backdrop-blur-xl border border-[#1e293b] rounded-full max-w-fit mx-auto mb-6 flex-shrink-0"
             >
               <button
                 onClick={() => setActiveTab("setup")}
-                className={`px-6 py-2 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "setup" ? "text-[#94a3b8] bg-[#1e293b]" : "text-[#475569] hover:text-[#64748b]"}`}
+                className={`px-6 py-2 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "setup" ? "text-white bg-[#1e293b] shadow-[0_0_15px_rgba(56,189,248,0.1)] border border-[#38bdf8]/20" : "text-[#64748b] hover:text-[#94a3b8]"}`}
               >
                 <TerminalSquare className="w-4 h-4" /> Core Infrastructure
               </button>
               <button
                 onClick={() => setActiveTab("invoice")}
-                className={`px-6 py-2 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "invoice" ? "text-[#94a3b8] bg-[#1e293b]" : "text-[#475569] hover:text-[#64748b]"}`}
+                className={`px-6 py-2 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "invoice" ? "text-white bg-[#1e293b] shadow-[0_0_15px_rgba(56,189,248,0.1)] border border-[#38bdf8]/20" : "text-[#64748b] hover:text-[#94a3b8]"}`}
               >
                 <ArrowRight className="w-4 h-4" /> B2B Workflow
               </button>
@@ -341,66 +407,68 @@ export default function Home() {
                     variants={fadeUpBlur} initial="hidden" animate="visible" exit="exit"
                     className="grid grid-cols-1 md:grid-cols-2 gap-4"
                   >
-                    <TiltCard className="bg-[#0f172a]/40 border border-[#1e293b] hover:border-[#334155] transition-colors duration-500 rounded-[1.5rem] p-6 md:p-8 overflow-hidden group">
-                      <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-[#475569] pointer-events-none">
+                    <TiltCard className="bg-[#0f172a]/60 backdrop-blur-md border border-[#1e293b] rounded-[1.5rem] p-6 md:p-8 overflow-hidden">
+                      <div className="absolute top-0 right-0 p-6 opacity-[0.03] group-hover:opacity-10 transition-opacity duration-700 text-white pointer-events-none">
                         <Database className="w-24 h-24" />
                       </div>
-                      <div className="mb-6 pointer-events-none">
-                        <div className="w-8 h-8 rounded-full border border-[#1e293b] flex items-center justify-center mb-4 bg-[#020617]/50">
-                          <Database className="w-4 h-4 text-[#475569]" />
+                      <div className="mb-6 pointer-events-none relative z-10">
+                        <div className="w-8 h-8 rounded-full border border-[#1e293b] flex items-center justify-center mb-4 bg-[#020617]/80 shadow-[0_0_10px_rgba(56,189,248,0.1)]">
+                          <Database className="w-4 h-4 text-[#38bdf8]" />
                         </div>
-                        <h3 className="text-lg font-medium text-[#64748b] tracking-tight mb-1">Registry Layer</h3>
-                        <p className="text-[#475569] font-light text-xs">Deploy the central data structure for B2B invoices.</p>
+                        <h3 className="text-lg font-medium text-[#e2e8f0] tracking-tight mb-1">Registry Layer</h3>
+                        <p className="text-[#64748b] font-light text-xs">Deploy the central data structure for B2B invoices.</p>
                       </div>
                       <div className="mt-auto space-y-3 relative z-10">
                         <div className="flex flex-col gap-1.5">
-                          <label className="text-[9px] font-mono text-[#334155] uppercase tracking-widest">Contract Address</label>
+                          <label className="text-[9px] font-mono text-[#475569] uppercase tracking-widest">Contract Address</label>
                           <input 
                             type="text" 
                             placeholder="0x..." 
-                            className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b] font-mono"
+                            className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] font-mono"
                             value={registryAddress}
                             onChange={(e) => setRegistryAddress(e.target.value)}
                           />
                         </div>
                         <motion.button 
-                          whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                          whileHover={{ scale: 1.02, backgroundColor: "#1e293b", borderColor: "rgba(56,189,248,0.3)", boxShadow: "0 0 20px rgba(56,189,248,0.15)" }} 
+                          whileTap={{ scale: 0.98 }}
                           onClick={handleDeployRegistry}
                           disabled={isDeploying}
-                          className="w-full bg-[#0f172a] hover:bg-[#1e293b] text-[#64748b] hover:text-[#94a3b8] font-medium py-2.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2 border border-[#1e293b]"
+                          className="w-full bg-[#0f172a] text-[#94a3b8] hover:text-white font-medium py-2.5 px-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 border border-[#1e293b]"
                         >
                           Deploy System <ArrowRight className="w-4 h-4" />
                         </motion.button>
                       </div>
                     </TiltCard>
 
-                    <TiltCard className="bg-[#0f172a]/40 border border-[#1e293b] hover:border-[#334155] transition-colors duration-500 rounded-[1.5rem] p-6 md:p-8 overflow-hidden group">
-                      <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-[#475569] pointer-events-none">
+                    <TiltCard className="bg-[#0f172a]/60 backdrop-blur-md border border-[#1e293b] rounded-[1.5rem] p-6 md:p-8 overflow-hidden">
+                      <div className="absolute top-0 right-0 p-6 opacity-[0.03] group-hover:opacity-10 transition-opacity duration-700 text-white pointer-events-none">
                         <ShieldCheck className="w-24 h-24" />
                       </div>
-                      <div className="mb-6 pointer-events-none">
-                        <div className="w-8 h-8 rounded-full border border-[#1e293b] flex items-center justify-center mb-4 bg-[#020617]/50">
-                          <ShieldCheck className="w-4 h-4 text-[#475569]" />
+                      <div className="mb-6 pointer-events-none relative z-10">
+                        <div className="w-8 h-8 rounded-full border border-[#1e293b] flex items-center justify-center mb-4 bg-[#020617]/80 shadow-[0_0_10px_rgba(56,189,248,0.1)]">
+                          <ShieldCheck className="w-4 h-4 text-[#38bdf8]" />
                         </div>
-                        <h3 className="text-lg font-medium text-[#64748b] tracking-tight mb-1">Escrow Protocol</h3>
-                        <p className="text-[#475569] font-light text-xs">Secure, time-locked USDC payment settlements.</p>
+                        <h3 className="text-lg font-medium text-[#e2e8f0] tracking-tight mb-1">Escrow Protocol</h3>
+                        <p className="text-[#64748b] font-light text-xs">Secure, time-locked USDC payment settlements.</p>
                       </div>
                       <div className="mt-auto space-y-3 relative z-10">
                         <div className="flex flex-col gap-1.5">
-                          <label className="text-[9px] font-mono text-[#334155] uppercase tracking-widest">Contract Address</label>
+                          <label className="text-[9px] font-mono text-[#475569] uppercase tracking-widest">Contract Address</label>
                           <input 
                             type="text" 
                             placeholder="0x..." 
-                            className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b] font-mono"
+                            className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] font-mono"
                             value={escrowAddress}
                             onChange={(e) => setEscrowAddress(e.target.value)}
                           />
                         </div>
                         <motion.button 
-                          whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                          whileHover={{ scale: 1.02, backgroundColor: "#1e293b", borderColor: "rgba(56,189,248,0.3)", boxShadow: "0 0 20px rgba(56,189,248,0.15)" }} 
+                          whileTap={{ scale: 0.98 }}
                           onClick={handleDeployEscrow}
                           disabled={isDeploying}
-                          className="w-full bg-[#020617] hover:bg-[#0f172a] text-[#475569] hover:text-[#64748b] border border-[#1e293b] hover:border-[#334155] font-medium py-2.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2"
+                          className="w-full bg-[#020617] text-[#94a3b8] hover:text-white border border-[#1e293b] font-medium py-2.5 px-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-2"
                         >
                           Deploy Protocol <ArrowRight className="w-4 h-4" />
                         </motion.button>
@@ -415,57 +483,58 @@ export default function Home() {
                     variants={fadeUpBlur} initial="hidden" animate="visible" exit="exit"
                     className="grid grid-cols-1 md:grid-cols-2 gap-4"
                   >
-                    <TiltCard className="bg-[#0f172a]/40 border border-[#1e293b] hover:border-[#334155] transition-colors duration-500 rounded-[1.5rem] p-6 md:p-8 overflow-hidden group">
-                      <div className="flex items-center gap-4 mb-6 flex-shrink-0 pointer-events-none">
-                        <div className="text-[9px] text-[#475569] border border-[#1e293b] bg-[#020617]/50 px-3 py-1 rounded-full font-mono uppercase tracking-widest">Step 01</div>
-                        <h3 className="text-lg font-medium text-[#64748b] tracking-tight">Generate Invoice</h3>
+                    <TiltCard className="bg-[#0f172a]/60 backdrop-blur-md border border-[#1e293b] rounded-[1.5rem] p-6 md:p-8 overflow-hidden">
+                      <div className="flex items-center gap-4 mb-6 flex-shrink-0 pointer-events-none relative z-10">
+                        <div className="text-[9px] text-[#38bdf8] border border-[#38bdf8]/30 bg-[#38bdf8]/10 px-3 py-1 rounded-full font-mono uppercase tracking-widest shadow-[0_0_10px_rgba(56,189,248,0.1)]">Step 01</div>
+                        <h3 className="text-lg font-medium text-[#e2e8f0] tracking-tight">Generate Invoice</h3>
                       </div>
                       
                       <div className="flex flex-col gap-4 relative z-10 flex-grow">
                         <div className="flex flex-col gap-1.5">
-                          <label className="text-[9px] font-mono text-[#334155] uppercase tracking-widest">Counterparty Address</label>
+                          <label className="text-[9px] font-mono text-[#475569] uppercase tracking-widest">Counterparty Address</label>
                           <input 
                             type="text" 
                             placeholder="0x..." 
-                            className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b] font-mono"
+                            className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] font-mono cursor-text"
                             value={invoicePayer}
                             onChange={(e) => setInvoicePayer(e.target.value)}
                           />
                         </div>
                         <div className="flex flex-col gap-1.5">
-                          <label className="text-[9px] font-mono text-[#334155] uppercase tracking-widest">Amount (USDC)</label>
+                          <label className="text-[9px] font-mono text-[#475569] uppercase tracking-widest">Amount (USDC)</label>
                           <input 
                             type="text" 
                             placeholder="0.00" 
-                            className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b] font-mono"
+                            className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] font-mono cursor-text"
                             value={invoiceAmount}
                             onChange={(e) => setInvoiceAmount(e.target.value)}
                           />
                         </div>
                         <div className="flex flex-col gap-1.5">
-                          <label className="text-[9px] font-mono text-[#334155] uppercase tracking-widest">Description</label>
+                          <label className="text-[9px] font-mono text-[#475569] uppercase tracking-widest">Description</label>
                           <input 
                             type="text" 
                             placeholder="e.g. Q3 Design Retainer" 
-                            className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b]"
+                            className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] cursor-text"
                             value={invoiceDesc}
                             onChange={(e) => setInvoiceDesc(e.target.value)}
                           />
                         </div>
                         <motion.button 
-                          whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                          whileHover={{ scale: 1.02, backgroundColor: "#1e293b", borderColor: "rgba(56,189,248,0.3)", boxShadow: "0 0 20px rgba(56,189,248,0.15)" }} 
+                          whileTap={{ scale: 0.98 }}
                           onClick={handleCreateInvoice}
-                          className="w-full bg-[#0f172a] hover:bg-[#1e293b] text-[#64748b] hover:text-[#94a3b8] font-medium py-2.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2 mt-auto border border-[#1e293b]"
+                          className="w-full bg-[#0f172a] text-[#94a3b8] hover:text-white font-medium py-2.5 px-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 mt-auto border border-[#1e293b]"
                         >
                           Execute Generation <ArrowRight className="w-4 h-4" />
                         </motion.button>
                       </div>
                     </TiltCard>
 
-                    <TiltCard className="bg-[#0f172a]/40 border border-[#1e293b] hover:border-[#334155] transition-colors duration-500 rounded-[1.5rem] p-6 md:p-8 overflow-hidden group">
-                      <div className="flex items-center gap-4 mb-6 flex-shrink-0 pointer-events-none">
-                        <div className="text-[9px] text-[#475569] border border-[#1e293b] bg-[#020617]/50 px-3 py-1 rounded-full font-mono uppercase tracking-widest">Step 02</div>
-                        <h3 className="text-lg font-medium text-[#64748b] tracking-tight">Memo Settlement</h3>
+                    <TiltCard className="bg-[#0f172a]/60 backdrop-blur-md border border-[#1e293b] rounded-[1.5rem] p-6 md:p-8 overflow-hidden">
+                      <div className="flex items-center gap-4 mb-6 flex-shrink-0 pointer-events-none relative z-10">
+                        <div className="text-[9px] text-[#38bdf8] border border-[#38bdf8]/30 bg-[#38bdf8]/10 px-3 py-1 rounded-full font-mono uppercase tracking-widest shadow-[0_0_10px_rgba(56,189,248,0.1)]">Step 02</div>
+                        <h3 className="text-lg font-medium text-[#e2e8f0] tracking-tight">Memo Settlement</h3>
                       </div>
                       
                       <div className="flex flex-col gap-3 relative z-10 flex-grow">
@@ -473,40 +542,41 @@ export default function Home() {
                           <motion.div 
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: "auto" }}
-                            className="mb-1 p-3 bg-[#0f172a] border border-[#1e293b] rounded-xl flex items-center gap-3 relative z-10"
+                            className="mb-1 p-3 bg-[#020617]/80 border border-[#38bdf8]/30 shadow-[0_0_15px_rgba(56,189,248,0.1)] rounded-xl flex items-center gap-3 relative z-10 backdrop-blur-sm"
                           >
-                            <div className="w-8 h-8 bg-[#020617]/50 rounded-full flex items-center justify-center text-[#475569]">
+                            <div className="w-8 h-8 bg-[#38bdf8]/20 rounded-full flex items-center justify-center text-[#38bdf8]">
                               <CheckCircle2 className="w-4 h-4" />
                             </div>
                             <div className="overflow-hidden">
-                              <p className="text-[9px] text-[#475569] uppercase font-bold tracking-widest mb-0.5">Invoice Fetched</p>
-                              <p className="text-xs text-[#64748b] font-mono truncate">{activeInvoiceId}</p>
+                              <p className="text-[9px] text-[#38bdf8] uppercase font-bold tracking-widest mb-0.5">Invoice Fetched</p>
+                              <p className="text-xs text-[#e2e8f0] font-mono truncate">{activeInvoiceId}</p>
                             </div>
                           </motion.div>
                         )}
                         {!activeInvoiceId && (
                           <div className="flex flex-col gap-4">
                             <div className="flex flex-col gap-1.5">
-                              <label className="text-[9px] font-mono text-[#334155] uppercase tracking-widest">Manual Invoice ID</label>
+                              <label className="text-[9px] font-mono text-[#475569] uppercase tracking-widest">Manual Invoice ID</label>
                               <input 
                                 type="text" 
                                 placeholder="bytes32 hash" 
-                                className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b] font-mono"
+                                className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] font-mono cursor-text"
                                 value={activeInvoiceId}
                                 onChange={(e) => setActiveInvoiceId(e.target.value)}
                               />
                             </div>
-                            <div className="bg-[#020617]/30 border border-[#1e293b] rounded-xl p-4 mt-2">
-                              <p className="text-[11px] text-[#475569] leading-relaxed">
-                                Provide the 32-byte Invoice ID hash generated by the Registry. The protocol will automatically verify the payment amount and securely route the USDC via Arc Network.
+                            <div className="bg-[#020617]/50 border border-[#1e293b] rounded-xl p-4 mt-2 backdrop-blur-sm">
+                              <p className="text-[11px] text-[#94a3b8] leading-relaxed">
+                                Provide the 32-byte Invoice ID hash generated by the Registry. The protocol will automatically verify the payment amount and securely route the USDC via <span className="text-[#38bdf8]">Arc Network</span>.
                               </p>
                             </div>
                           </div>
                         )}
                         <motion.button 
-                          whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                          whileHover={{ scale: 1.02, backgroundColor: "#1e293b", borderColor: "rgba(56,189,248,0.3)", boxShadow: "0 0 20px rgba(56,189,248,0.15)" }} 
+                          whileTap={{ scale: 0.98 }}
                           onClick={handlePayWithMemo}
-                          className="w-full bg-[#020617] border border-[#1e293b] hover:bg-[#0f172a] hover:border-[#334155] text-[#475569] hover:text-[#64748b] font-medium py-2.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2 mt-auto"
+                          className="w-full bg-[#020617] text-[#94a3b8] hover:text-white border border-[#1e293b] font-medium py-2.5 px-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 mt-auto"
                         >
                           Process Payment <ArrowRight className="w-4 h-4" />
                         </motion.button>
