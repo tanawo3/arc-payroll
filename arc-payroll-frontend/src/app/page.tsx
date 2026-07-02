@@ -471,9 +471,6 @@ export default function Home() {
                     className="grid grid-cols-1 md:grid-cols-2 gap-4"
                   >
                     <TiltCard className="bg-[#0f172a]/60 backdrop-blur-md border border-[#1e293b] rounded-[1.5rem] p-6 md:p-8 overflow-hidden">
-                      <div className="absolute top-0 right-0 p-6 opacity-[0.03] group-hover:opacity-10 transition-opacity duration-700 text-white pointer-events-none">
-                        <Database className="w-24 h-24" />
-                      </div>
                       <div className="mb-6 pointer-events-none relative z-10">
                         <div className="w-8 h-8 rounded-full border border-[#1e293b] flex items-center justify-center mb-4 bg-[#020617]/80 shadow-[0_0_10px_rgba(56,189,248,0.1)]">
                           <Database className="w-4 h-4 text-[#38bdf8]" />
@@ -505,9 +502,6 @@ export default function Home() {
                     </TiltCard>
 
                     <TiltCard className="bg-[#0f172a]/60 backdrop-blur-md border border-[#1e293b] rounded-[1.5rem] p-6 md:p-8 overflow-hidden">
-                      <div className="absolute top-0 right-0 p-6 opacity-[0.03] group-hover:opacity-10 transition-opacity duration-700 text-white pointer-events-none">
-                        <ShieldCheck className="w-24 h-24" />
-                      </div>
                       <div className="mb-6 pointer-events-none relative z-10">
                         <div className="w-8 h-8 rounded-full border border-[#1e293b] flex items-center justify-center mb-4 bg-[#020617]/80 shadow-[0_0_10px_rgba(56,189,248,0.1)]">
                           <ShieldCheck className="w-4 h-4 text-[#38bdf8]" />
