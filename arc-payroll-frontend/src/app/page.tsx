@@ -45,10 +45,11 @@ function CustomCursor() {
 
   return (
     <motion.div
-      className="fixed top-0 left-0 w-8 h-8 rounded-full border border-[#38bdf8]/80 bg-[#38bdf8]/20 pointer-events-none z-[9999] hidden md:block"
+      className="fixed top-0 left-0 w-8 h-8 rounded-full border border-[#38bdf8]/80 bg-[#38bdf8]/20 pointer-events-none hidden md:block"
       style={{
         x: cursorX,
         y: cursorY,
+        zIndex: 2147483647,
       }}
     />
   );
