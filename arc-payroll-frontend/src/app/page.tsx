@@ -185,8 +185,18 @@ export default function Home() {
         className="w-full border-b border-[#1e293b] px-8 py-6 flex justify-between items-center bg-[#020617]/80 backdrop-blur-xl sticky top-0 z-50"
       >
         <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded-full bg-[#38bdf8] flex items-center justify-center text-[#020617] shadow-[0_0_15px_rgba(56,189,248,0.4)]">
-            <Lock className="w-5 h-5" />
+          <div className="relative w-12 h-12 flex items-center justify-center rounded-xl bg-gradient-to-b from-[#0f172a] to-[#020617] border border-[#1e293b] shadow-[0_0_20px_rgba(56,189,248,0.15)] group">
+            <div className="absolute inset-0 rounded-xl bg-[#38bdf8] opacity-0 group-hover:opacity-10 transition-opacity duration-500 blur-md"></div>
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-7 h-7 drop-shadow-[0_0_5px_rgba(56,189,248,0.8)]">
+              <path d="M12 2L2 22H7L12 12L17 22H22L12 2Z" fill="#38bdf8" />
+              <path d="M7 22L12 12L17 22H7Z" fill="url(#arc-glow)" />
+              <defs>
+                <linearGradient id="arc-glow" x1="12" y1="12" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#ffffff" stopOpacity="0.8"/>
+                  <stop offset="1" stopColor="#38bdf8" stopOpacity="0"/>
+                </linearGradient>
+              </defs>
+            </svg>
           </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight text-white leading-tight">ARC PAYROLL</h1>
