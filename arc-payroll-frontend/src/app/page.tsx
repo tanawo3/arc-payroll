@@ -8,14 +8,12 @@ import { PayrollEscrowABI, PayrollEscrowBytecode } from "../contracts/PayrollEsc
 import { parseUnits, encodeFunctionData, decodeEventLog } from "viem";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  Rocket, 
+  ArrowRight,
   ShieldCheck, 
-  Zap, 
-  CheckCircle2, 
-  Send,
-  Database,
-  Briefcase,
-  Globe
+  TerminalSquare,
+  CheckCircle2,
+  Lock,
+  Database
 } from "lucide-react";
 
 const USDC_ADDRESS = "0x3600000000000000000000000000000000000000";
@@ -85,7 +83,7 @@ export default function Home() {
       bytecode: InvoiceRegistryBytecode as `0x${string}`,
     }, {
       onSuccess: (hash) => {
-        alert("🚀 Registry deployment sent! Tx: " + hash);
+        alert("Registry deployment sent! Tx: " + hash);
       },
       onError: (err) => console.error(err)
     });
@@ -98,7 +96,7 @@ export default function Home() {
       args: [USDC_ADDRESS],
     }, {
       onSuccess: (hash) => {
-        alert("🚀 Escrow deployment sent! Tx: " + hash);
+        alert("Escrow deployment sent! Tx: " + hash);
       }
     });
   };
@@ -150,7 +148,7 @@ export default function Home() {
         functionName: 'memo',
         args: [USDC_ADDRESS, callData, activeInvoiceId as `0x${string}`, memoData as `0x${string}`]
       });
-      alert("💸 Paid with Arc Memo! Tx: " + hash);
+      alert("Paid with Arc Memo! Tx: " + hash);
     } catch (e) {
       console.error(e);
       alert("Failed to pay with memo");
@@ -161,275 +159,272 @@ export default function Home() {
 
   if (!mounted) return null;
 
+  const fadeUp = {
+    hidden: { opacity: 0, y: 40 },
+    visible: (i: number) => ({
+      opacity: 1,
+      y: 0,
+      transition: {
+        delay: i * 0.1,
+        duration: 0.8,
+        ease: [0.16, 1, 0.3, 1] // Wembi-like elegant easing
+      }
+    }),
+    exit: { opacity: 0, y: -20, transition: { duration: 0.4 } }
+  };
+
   return (
-    <div className="min-h-screen bg-[#022c22] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#064e3b] via-[#022c22] to-[#011b15] text-white p-6 md:p-12 relative overflow-hidden font-sans">
+    <div className="min-h-screen bg-[#050505] text-[#ededed] font-sans selection:bg-[#ccff00] selection:text-black overflow-hidden flex flex-col">
       
-      {/* Namekian Planet Atmosphere Orbs (Dragon Balls / Stars) */}
-      <motion.div 
-        animate={{ y: [0, -20, 0], scale: [1, 1.1, 1] }} 
-        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-10 left-1/4 w-[500px] h-[500px] bg-[#34d399]/20 rounded-full blur-[150px] pointer-events-none"
-      />
-      <motion.div 
-        animate={{ y: [0, 30, 0], scale: [1, 1.2, 1] }} 
-        transition={{ duration: 15, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        className="absolute bottom-10 right-1/4 w-[600px] h-[600px] bg-[#2dd4bf]/20 rounded-full blur-[180px] pointer-events-none"
-      />
-      <motion.div 
-        animate={{ x: [0, 40, 0] }} 
-        transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[#10b981]/10 rounded-full blur-[200px] pointer-events-none"
-      />
-
-      <main className="max-w-4xl mx-auto space-y-12 relative z-10">
-        
-        {/* Header */}
-        <motion.header 
-          initial={{ opacity: 0, y: -50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, type: "spring" }}
-          className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-8 border-b border-[#34d399]/20"
-        >
+      {/* Premium Minimalist Header */}
+      <motion.header 
+        custom={0} initial="hidden" animate="visible" variants={fadeUp}
+        className="w-full border-b border-[#222] px-8 py-6 flex justify-between items-center bg-[#050505]/80 backdrop-blur-xl sticky top-0 z-50"
+      >
+        <div className="flex items-center gap-4">
+          <div className="w-10 h-10 rounded-full bg-[#ccff00] flex items-center justify-center text-black">
+            <Lock className="w-5 h-5" />
+          </div>
           <div>
-            <h1 className="text-4xl md:text-5xl font-black tracking-tighter bg-gradient-to-br from-[#6ee7b7] via-[#34d399] to-[#059669] bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(52,211,153,0.3)] mb-2">
-              ARC PAYROLL
-            </h1>
-            <p className="text-[#a7f3d0] font-medium tracking-wide flex items-center gap-2">
-              <Zap className="w-4 h-4 text-[#34d399]" /> 
-              Planet Namek Edition
-            </p>
+            <h1 className="text-xl font-bold tracking-tight text-white leading-tight">ARC PAYROLL</h1>
+            <p className="text-[10px] text-[#888] font-mono tracking-widest uppercase">Digital Twin of Finance</p>
           </div>
-          <div className="shadow-[0_0_40px_rgba(16,185,129,0.3)] rounded-xl border border-[#34d399]/30 bg-[#064e3b]/50 backdrop-blur-md p-1">
-            <ConnectButton />
-          </div>
-        </motion.header>
+        </div>
+        <div className="[&_button]:!bg-[#111] [&_button]:!border [&_button]:!border-[#333] [&_button]:!text-white [&_button]:!rounded-full [&_button]:!px-6 [&_button]:!py-2 [&_button]:hover:!bg-[#222] [&_button]:transition-all">
+          <ConnectButton chainStatus="icon" showBalance={false} />
+        </div>
+      </motion.header>
 
+      <main className="flex-grow flex flex-col items-center justify-center p-6 md:p-12 relative z-10 w-full max-w-7xl mx-auto">
+        
         {!isConnected ? (
           <motion.div 
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="flex flex-col items-center justify-center py-32 space-y-8"
+            custom={2} initial="hidden" animate="visible" variants={fadeUp}
+            className="flex flex-col items-center justify-center text-center space-y-8 max-w-2xl"
           >
-            <motion.div 
-              animate={{ rotate: 360 }}
-              transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-              className="w-32 h-32 rounded-full bg-gradient-to-tr from-[#34d399]/20 to-[#059669]/20 border-2 border-[#34d399]/40 flex items-center justify-center shadow-[0_0_50px_rgba(52,211,153,0.3)]"
-            >
-              <Globe className="w-16 h-16 text-[#6ee7b7]" />
-            </motion.div>
-            <p className="text-2xl text-[#a7f3d0] font-bold tracking-wider">Connect to Arc Network</p>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#222] bg-[#111] text-[#888] text-xs font-mono mb-4 uppercase tracking-widest">
+              <span className="w-2 h-2 rounded-full bg-[#ccff00] animate-pulse"></span>
+              System offline
+            </div>
+            <h2 className="text-5xl md:text-7xl font-semibold tracking-tighter text-white leading-[1.1]">
+              Instant Digital Twin <br/>
+              <span className="text-[#555]">of Your Payroll</span>
+            </h2>
+            <p className="text-[#888] text-lg max-w-lg font-light">
+              Connect your wallet to deploy scalable smart contracts and execute decentralized workflows on the Arc Network.
+            </p>
           </motion.div>
         ) : (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="space-y-10"
-          >
-            {/* Custom Tabs */}
-            <div className="flex p-1.5 space-x-2 bg-[#064e3b]/40 backdrop-blur-xl rounded-2xl max-w-sm mx-auto border border-[#34d399]/20 shadow-[0_0_30px_rgba(0,0,0,0.5)] relative overflow-hidden">
-              <motion.div 
-                layout
-                className="absolute inset-y-1.5 rounded-xl bg-gradient-to-r from-[#10b981] to-[#059669] shadow-[0_0_20px_rgba(16,185,129,0.5)] z-0"
-                style={{
-                  width: "calc(50% - 6px)",
-                  left: activeTab === "setup" ? "6px" : "calc(50% + 2px)",
-                }}
-                transition={{ type: "spring", stiffness: 300, damping: 25 }}
-              />
+          <div className="w-full flex flex-col items-center">
+            
+            {/* Wembi Pill Tabs */}
+            <motion.div 
+              custom={1} initial="hidden" animate="visible" variants={fadeUp}
+              className="flex p-1.5 space-x-1 bg-[#111] border border-[#222] rounded-full max-w-fit mx-auto mb-16"
+            >
               <button
                 onClick={() => setActiveTab("setup")}
-                className={`w-full py-3 text-sm font-bold rounded-xl transition-all duration-300 relative z-10 flex items-center justify-center gap-2 ${activeTab === "setup" ? "text-white" : "text-[#a7f3d0]/60 hover:text-[#a7f3d0]"}`}
+                className={`px-8 py-3 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "setup" ? "text-black bg-[#ccff00]" : "text-[#888] hover:text-white"}`}
               >
-                <Database className="w-4 h-4" /> Setup
+                <TerminalSquare className="w-4 h-4" /> Core Infrastructure
               </button>
               <button
                 onClick={() => setActiveTab("invoice")}
-                className={`w-full py-3 text-sm font-bold rounded-xl transition-all duration-300 relative z-10 flex items-center justify-center gap-2 ${activeTab === "invoice" ? "text-white" : "text-[#a7f3d0]/60 hover:text-[#a7f3d0]"}`}
+                className={`px-8 py-3 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "invoice" ? "text-black bg-[#ccff00]" : "text-[#888] hover:text-white"}`}
               >
-                <Briefcase className="w-4 h-4" /> Workflow
+                <ArrowRight className="w-4 h-4" /> B2B Workflow
               </button>
-            </div>
+            </motion.div>
 
-            <AnimatePresence mode="wait">
-              {activeTab === "setup" && (
-                <motion.div 
-                  key="setup"
-                  initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                  transition={{ duration: 0.4 }}
-                  className="bg-[#022c22]/60 backdrop-blur-2xl border border-[#34d399]/30 rounded-[2rem] p-8 md:p-12 shadow-[0_20px_50px_rgba(0,0,0,0.5)] max-w-3xl mx-auto relative group overflow-hidden"
-                >
-                  <div className="absolute top-0 right-0 w-64 h-64 bg-[#10b981]/10 rounded-bl-full blur-3xl opacity-50 group-hover:opacity-100 transition-opacity duration-700"></div>
-
-                  <div className="text-center relative z-10 mb-10">
-                    <motion.div 
-                      whileHover={{ rotate: 180, scale: 1.1 }}
-                      transition={{ duration: 0.5 }}
-                      className="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-[#10b981] to-[#047857] shadow-[0_0_30px_rgba(16,185,129,0.4)] flex items-center justify-center mb-6"
-                    >
-                      <ShieldCheck className="w-8 h-8 text-white" />
-                    </motion.div>
-                    <h2 className="text-3xl font-black text-white mb-3 tracking-wide">Core Infrastructure</h2>
-                    <p className="text-[#a7f3d0]/80">Deploy the backbone contracts onto the Arc Testnet.</p>
-                  </div>
-                  
-                  <div className="space-y-8 relative z-10">
-                    <motion.div whileHover={{ scale: 1.02 }} className="bg-[#064e3b]/50 rounded-2xl p-6 border border-[#34d399]/20 hover:border-[#34d399]/50 transition-all duration-300">
-                      <h3 className="text-sm font-bold text-[#6ee7b7] uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                        <Database className="w-4 h-4" /> Registry
-                      </h3>
-                      <input 
-                        type="text" 
-                        placeholder="Registry Contract Address (0x...)" 
-                        className="w-full bg-[#022c22]/80 border border-[#34d399]/30 rounded-xl p-4 text-sm text-[#a7f3d0] outline-none focus:border-[#34d399] focus:ring-1 focus:ring-[#34d399] transition-all placeholder:text-[#a7f3d0]/30 shadow-inner mb-4 font-mono"
-                        value={registryAddress}
-                        onChange={(e) => setRegistryAddress(e.target.value)}
-                      />
-                      <button 
-                        onClick={handleDeployRegistry}
-                        disabled={isDeploying}
-                        className="w-full bg-gradient-to-r from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white font-bold py-4 px-4 rounded-xl shadow-[0_10px_20px_rgba(16,185,129,0.2)] hover:shadow-[0_15px_30px_rgba(16,185,129,0.4)] transition-all transform active:scale-95"
-                      >
-                        Deploy New Registry
-                      </button>
-                    </motion.div>
-
-                    <motion.div whileHover={{ scale: 1.02 }} className="bg-[#064e3b]/50 rounded-2xl p-6 border border-[#34d399]/20 hover:border-[#34d399]/50 transition-all duration-300">
-                      <h3 className="text-sm font-bold text-[#6ee7b7] uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                        <Rocket className="w-4 h-4" /> Escrow
-                      </h3>
-                      <input 
-                        type="text" 
-                        placeholder="Escrow Contract Address (0x...)" 
-                        className="w-full bg-[#022c22]/80 border border-[#34d399]/30 rounded-xl p-4 text-sm text-[#a7f3d0] outline-none focus:border-[#34d399] focus:ring-1 focus:ring-[#34d399] transition-all placeholder:text-[#a7f3d0]/30 shadow-inner mb-4 font-mono"
-                        value={escrowAddress}
-                        onChange={(e) => setEscrowAddress(e.target.value)}
-                      />
-                      <button 
-                        onClick={handleDeployEscrow}
-                        disabled={isDeploying}
-                        className="w-full bg-gradient-to-r from-[#10b981] to-[#059669] hover:from-[#34d399] hover:to-[#10b981] text-white font-bold py-4 px-4 rounded-xl shadow-[0_10px_20px_rgba(16,185,129,0.2)] hover:shadow-[0_15px_30px_rgba(16,185,129,0.4)] transition-all transform active:scale-95"
-                      >
-                        Deploy New Escrow
-                      </button>
-                    </motion.div>
-                  </div>
-                </motion.div>
-              )}
-
-              {activeTab === "invoice" && (
-                <motion.div 
-                  key="invoice"
-                  initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                  transition={{ duration: 0.4 }}
-                  className="bg-[#022c22]/60 backdrop-blur-2xl border border-[#34d399]/30 rounded-[2rem] p-8 md:p-12 shadow-[0_20px_50px_rgba(0,0,0,0.5)] max-w-3xl mx-auto relative overflow-hidden"
-                >
-                  <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#34d399]/10 rounded-tr-full blur-3xl opacity-50"></div>
-
-                  <div className="text-center relative z-10 mb-10">
-                    <motion.div 
-                      whileHover={{ scale: 1.1, rotate: -10 }}
-                      className="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-[#34d399] to-[#059669] shadow-[0_0_30px_rgba(52,211,153,0.4)] flex items-center justify-center mb-6"
-                    >
-                      <Briefcase className="w-8 h-8 text-white" />
-                    </motion.div>
-                    <h2 className="text-3xl font-black text-white mb-3 tracking-wide">B2B Settelment</h2>
-                    <p className="text-[#a7f3d0]/80">Create on-chain invoices and execute Arc Memo payments.</p>
-                  </div>
-                  
-                  <div className="space-y-6 relative z-10">
-                    <motion.div whileHover={{ scale: 1.01 }} className="bg-[#064e3b]/60 rounded-3xl p-8 border border-[#34d399]/20 shadow-xl relative overflow-hidden">
-                      <div className="absolute top-0 right-0 p-4 opacity-10">
-                        <Database className="w-32 h-32 text-[#34d399]" />
+            <div className="w-full max-w-4xl">
+              <AnimatePresence mode="wait">
+                
+                {activeTab === "setup" && (
+                  <motion.div 
+                    key="setup"
+                    variants={fadeUp} initial="hidden" animate="visible" exit="exit"
+                    className="grid grid-cols-1 md:grid-cols-2 gap-6"
+                  >
+                    {/* Registry Block */}
+                    <div className="group relative bg-[#0a0a0a] border border-[#222] hover:border-[#ccff00]/50 transition-colors duration-500 rounded-[2rem] p-8 md:p-10 flex flex-col h-full overflow-hidden">
+                      <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-white">
+                        <Database className="w-32 h-32" />
                       </div>
-                      <h3 className="text-sm font-bold text-[#6ee7b7] uppercase tracking-[0.2em] mb-6 flex items-center gap-2 relative z-10">
-                        1. Issue Invoice
-                      </h3>
-                      <div className="space-y-4 relative z-10">
-                        <input 
-                          type="text" 
-                          placeholder="Payer Address (0x...)" 
-                          className="w-full bg-[#022c22]/80 border border-[#34d399]/30 rounded-xl p-4 text-sm text-[#a7f3d0] outline-none focus:border-[#34d399] focus:ring-1 focus:ring-[#34d399] transition-all placeholder:text-[#a7f3d0]/30 font-mono"
-                          value={invoicePayer}
-                          onChange={(e) => setInvoicePayer(e.target.value)}
-                        />
-                        <div className="flex gap-4">
+                      <div className="mb-10">
+                        <div className="w-12 h-12 rounded-full border border-[#222] flex items-center justify-center mb-6 bg-[#111]">
+                          <Database className="w-5 h-5 text-[#ccff00]" />
+                        </div>
+                        <h3 className="text-2xl font-semibold text-white tracking-tight mb-2">Registry Layer</h3>
+                        <p className="text-[#666] font-light text-sm">Deploy the central data structure for B2B invoices.</p>
+                      </div>
+                      <div className="mt-auto space-y-4 relative z-10">
+                        <div className="flex flex-col gap-2">
+                          <label className="text-[10px] font-mono text-[#888] uppercase tracking-widest">Contract Address</label>
                           <input 
                             type="text" 
-                            placeholder="Amount (USDC)" 
-                            className="w-1/2 bg-[#022c22]/80 border border-[#34d399]/30 rounded-xl p-4 text-sm text-[#a7f3d0] outline-none focus:border-[#34d399] focus:ring-1 focus:ring-[#34d399] transition-all placeholder:text-[#a7f3d0]/30 font-mono"
+                            placeholder="0x..." 
+                            className="w-full bg-[#111] border border-[#222] rounded-xl p-4 text-sm text-white outline-none focus:border-[#ccff00] transition-colors placeholder:text-[#444] font-mono"
+                            value={registryAddress}
+                            onChange={(e) => setRegistryAddress(e.target.value)}
+                          />
+                        </div>
+                        <button 
+                          onClick={handleDeployRegistry}
+                          disabled={isDeploying}
+                          className="w-full bg-white hover:bg-[#ccff00] text-black font-medium py-4 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2"
+                        >
+                          Deploy System <ArrowRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Escrow Block */}
+                    <div className="group relative bg-[#0a0a0a] border border-[#222] hover:border-[#ccff00]/50 transition-colors duration-500 rounded-[2rem] p-8 md:p-10 flex flex-col h-full overflow-hidden">
+                      <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-white">
+                        <ShieldCheck className="w-32 h-32" />
+                      </div>
+                      <div className="mb-10">
+                        <div className="w-12 h-12 rounded-full border border-[#222] flex items-center justify-center mb-6 bg-[#111]">
+                          <ShieldCheck className="w-5 h-5 text-[#ccff00]" />
+                        </div>
+                        <h3 className="text-2xl font-semibold text-white tracking-tight mb-2">Escrow Protocol</h3>
+                        <p className="text-[#666] font-light text-sm">Secure, time-locked USDC payment settlements.</p>
+                      </div>
+                      <div className="mt-auto space-y-4 relative z-10">
+                        <div className="flex flex-col gap-2">
+                          <label className="text-[10px] font-mono text-[#888] uppercase tracking-widest">Contract Address</label>
+                          <input 
+                            type="text" 
+                            placeholder="0x..." 
+                            className="w-full bg-[#111] border border-[#222] rounded-xl p-4 text-sm text-white outline-none focus:border-[#ccff00] transition-colors placeholder:text-[#444] font-mono"
+                            value={escrowAddress}
+                            onChange={(e) => setEscrowAddress(e.target.value)}
+                          />
+                        </div>
+                        <button 
+                          onClick={handleDeployEscrow}
+                          disabled={isDeploying}
+                          className="w-full bg-[#111] hover:bg-[#ccff00] text-white hover:text-black border border-[#222] hover:border-transparent font-medium py-4 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2"
+                        >
+                          Deploy Protocol <ArrowRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+
+                {activeTab === "invoice" && (
+                  <motion.div 
+                    key="invoice"
+                    variants={fadeUp} initial="hidden" animate="visible" exit="exit"
+                    className="w-full space-y-6"
+                  >
+                    {/* Invoice Generation */}
+                    <div className="bg-[#0a0a0a] border border-[#222] rounded-[2rem] p-8 md:p-12 relative overflow-hidden">
+                      <div className="flex items-center gap-4 mb-8">
+                        <div className="text-[10px] text-[#ccff00] border border-[#ccff00]/30 bg-[#ccff00]/10 px-3 py-1 rounded-full font-mono uppercase tracking-widest">Step 01</div>
+                        <h3 className="text-2xl font-semibold text-white tracking-tight">Generate Invoice</h3>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
+                        <div className="flex flex-col gap-2 md:col-span-2">
+                          <label className="text-[10px] font-mono text-[#888] uppercase tracking-widest">Counterparty Address</label>
+                          <input 
+                            type="text" 
+                            placeholder="0x..." 
+                            className="w-full bg-[#111] border border-[#222] rounded-xl p-4 text-sm text-white outline-none focus:border-[#ccff00] transition-colors placeholder:text-[#444] font-mono"
+                            value={invoicePayer}
+                            onChange={(e) => setInvoicePayer(e.target.value)}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                          <label className="text-[10px] font-mono text-[#888] uppercase tracking-widest">Amount (USDC)</label>
+                          <input 
+                            type="text" 
+                            placeholder="0.00" 
+                            className="w-full bg-[#111] border border-[#222] rounded-xl p-4 text-sm text-white outline-none focus:border-[#ccff00] transition-colors placeholder:text-[#444] font-mono"
                             value={invoiceAmount}
                             onChange={(e) => setInvoiceAmount(e.target.value)}
                           />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                          <label className="text-[10px] font-mono text-[#888] uppercase tracking-widest">Description</label>
                           <input 
                             type="text" 
-                            placeholder="Description" 
-                            className="w-1/2 bg-[#022c22]/80 border border-[#34d399]/30 rounded-xl p-4 text-sm text-[#a7f3d0] outline-none focus:border-[#34d399] focus:ring-1 focus:ring-[#34d399] transition-all placeholder:text-[#a7f3d0]/30"
+                            placeholder="e.g. Q3 Design Retainer" 
+                            className="w-full bg-[#111] border border-[#222] rounded-xl p-4 text-sm text-white outline-none focus:border-[#ccff00] transition-colors placeholder:text-[#444]"
                             value={invoiceDesc}
                             onChange={(e) => setInvoiceDesc(e.target.value)}
                           />
                         </div>
                         <button 
                           onClick={handleCreateInvoice}
-                          className="w-full bg-white text-[#064e3b] hover:bg-[#a7f3d0] font-black tracking-wide py-4 px-4 rounded-xl shadow-[0_10px_25px_rgba(255,255,255,0.1)] transition-all transform active:scale-95 mt-4"
+                          className="w-full md:col-span-2 bg-white hover:bg-[#ccff00] text-black font-medium py-4 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2 mt-4"
                         >
-                          GENERATE INVOICE
+                          Execute Generation <ArrowRight className="w-4 h-4" />
                         </button>
                       </div>
-                    </motion.div>
+                    </div>
 
-                    <motion.div whileHover={{ scale: 1.01 }} className="bg-gradient-to-br from-[#10b981]/20 to-[#047857]/20 rounded-3xl p-8 border border-[#34d399]/40 shadow-[0_0_40px_rgba(16,185,129,0.1)] relative overflow-hidden backdrop-blur-md">
-                      <div className="absolute -bottom-10 -right-10 opacity-20">
-                        <Send className="w-48 h-48 text-[#34d399] transform -rotate-12" />
+                    {/* Memo Payment */}
+                    <div className="bg-[#0a0a0a] border border-[#222] rounded-[2rem] p-8 md:p-12 relative overflow-hidden">
+                      <div className="flex items-center gap-4 mb-8">
+                        <div className="text-[10px] text-[#ccff00] border border-[#ccff00]/30 bg-[#ccff00]/10 px-3 py-1 rounded-full font-mono uppercase tracking-widest">Step 02</div>
+                        <h3 className="text-2xl font-semibold text-white tracking-tight">Memo Settlement</h3>
                       </div>
-                      <h3 className="text-sm font-bold text-white uppercase tracking-[0.2em] mb-6 flex items-center gap-2 relative z-10">
-                        <CheckCircle2 className="w-5 h-5 text-[#34d399]" /> 2. Pay & Attach Memo
-                      </h3>
                       
                       {activeInvoiceId && (
                         <motion.div 
-                          initial={{ opacity: 0, scale: 0.8 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          className="mb-4 p-4 bg-[#064e3b]/80 border border-[#34d399]/50 rounded-xl flex items-center gap-3 relative z-10"
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          className="mb-6 p-4 bg-[#ccff00] rounded-xl flex items-center gap-4 relative z-10"
                         >
-                          <Zap className="w-5 h-5 text-[#34d399] animate-pulse" />
+                          <div className="w-10 h-10 bg-black rounded-full flex items-center justify-center text-[#ccff00]">
+                            <CheckCircle2 className="w-5 h-5" />
+                          </div>
                           <div className="overflow-hidden">
-                            <p className="text-xs text-[#a7f3d0]/70 uppercase font-bold tracking-widest mb-1">Auto-Fetched Invoice ID</p>
-                            <p className="text-sm text-white font-mono truncate">{activeInvoiceId}</p>
+                            <p className="text-xs text-black/60 uppercase font-bold tracking-widest mb-1">Invoice Fetched Automatically</p>
+                            <p className="text-sm text-black font-mono truncate">{activeInvoiceId}</p>
                           </div>
                         </motion.div>
                       )}
 
-                      <div className="relative z-10 space-y-4">
+                      <div className="space-y-4 relative z-10">
                         {!activeInvoiceId && (
-                          <input 
-                            type="text" 
-                            placeholder="Invoice ID (bytes32)" 
-                            className="w-full bg-[#022c22]/90 border border-[#34d399]/50 rounded-xl p-4 text-sm text-white outline-none focus:border-white focus:ring-1 focus:ring-white transition-all placeholder:text-[#a7f3d0]/50 font-mono shadow-inner"
-                            value={activeInvoiceId}
-                            onChange={(e) => setActiveInvoiceId(e.target.value)}
-                          />
+                          <div className="flex flex-col gap-2">
+                            <label className="text-[10px] font-mono text-[#888] uppercase tracking-widest">Manual Invoice ID</label>
+                            <input 
+                              type="text" 
+                              placeholder="bytes32 hash" 
+                              className="w-full bg-[#111] border border-[#222] rounded-xl p-4 text-sm text-white outline-none focus:border-[#ccff00] transition-colors placeholder:text-[#444] font-mono"
+                              value={activeInvoiceId}
+                              onChange={(e) => setActiveInvoiceId(e.target.value)}
+                            />
+                          </div>
                         )}
                         <button 
                           onClick={handlePayWithMemo}
-                          className="w-full bg-gradient-to-r from-[#10b981] to-[#047857] hover:from-[#34d399] hover:to-[#10b981] text-white font-black tracking-widest py-4 px-4 rounded-xl shadow-[0_15px_30px_rgba(16,185,129,0.3)] hover:shadow-[0_20px_40px_rgba(16,185,129,0.5)] transition-all transform active:scale-95 flex items-center justify-center gap-3"
+                          className="w-full bg-[#111] border border-[#222] hover:bg-[#ccff00] hover:border-[#ccff00] text-white hover:text-black font-medium py-4 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2"
                         >
-                          <Send className="w-5 h-5" /> EXECUTE MEMO PAY
+                          Process Payment <ArrowRight className="w-4 h-4" />
                         </button>
                       </div>
-                    </motion.div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
+                    </div>
+
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
         )}
       </main>
+
+      {/* Footer Grid lines */}
+      <div className="h-[1px] w-full bg-[#222] mt-auto"></div>
+      <footer className="w-full py-6 flex justify-between px-8 bg-[#050505] text-[10px] font-mono text-[#666] uppercase tracking-widest">
+        <p>Built for Arc Hackathon</p>
+        <p>System Status: <span className="text-[#ccff00]">Operational</span></p>
+      </footer>
     </div>
   );
 }
