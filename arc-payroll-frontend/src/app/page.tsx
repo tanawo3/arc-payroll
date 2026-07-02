@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { useAccount, useDeployContract, useWriteContract, useReadContract, useWaitForTransactionReceipt } from "wagmi";
+import { useState, useEffect } from "react";
+import { useAccount, useDeployContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { InvoiceRegistryABI, InvoiceRegistryBytecode } from "../contracts/InvoiceRegistry";
 import { PayrollEscrowABI, PayrollEscrowBytecode } from "../contracts/PayrollEscrow";
-import { parseUnits, encodeFunctionData } from "viem";
+import { parseUnits, encodeFunctionData, decodeEventLog } from "viem";
 
 const USDC_ADDRESS = "0x3600000000000000000000000000000000000000"; // Mock USDC on Testnet (or testnet actual)
 const MEMO_PRECOMPILE = "0x5294E9927c3306DcBaDb03fe70b92e01cCede505"; // Arc Memo Precompile
@@ -38,6 +38,33 @@ export default function Home() {
   const [invoiceDesc, setInvoiceDesc] = useState("");
   const [activeInvoiceId, setActiveInvoiceId] = useState("");
   const [escrowDeposit, setEscrowDeposit] = useState("");
+  const [createdTxHash, setCreatedTxHash] = useState<`0x${string}` | undefined>(undefined);
+
+  const { data: createReceipt, isSuccess: isCreateSuccess } = useWaitForTransactionReceipt({
+    hash: createdTxHash,
+  });
+
+  useEffect(() => {
+    if (isCreateSuccess && createReceipt) {
+      for (const log of createReceipt.logs) {
+        try {
+          const decoded = decodeEventLog({
+            abi: InvoiceRegistryABI,
+            data: log.data,
+            topics: log.topics,
+          });
+          if (decoded.eventName === 'InvoiceCreated') {
+            const invId = (decoded.args as any).invoiceId;
+            setActiveInvoiceId(invId);
+            alert("✅ Success! Invoice ID Auto-Fetched: " + invId);
+            break;
+          }
+        } catch (e) {
+          // ignore logs from other contracts or invalid decoding
+        }
+      }
+    }
+  }, [isCreateSuccess, createReceipt]);
 
   const handleDeployRegistry = () => {
     deployContract({
@@ -77,7 +104,8 @@ export default function Home() {
         functionName: 'createInvoice',
         args: [invoicePayer as `0x${string}`, amount, BigInt(dueDate), invoiceDesc]
       });
-      alert("Invoice Created! Tx: " + hash);
+      setCreatedTxHash(hash as `0x${string}`);
+      alert("⏳ Invoice Creating... Waiting for confirmation: " + hash);
     } catch (e) {
       console.error(e);
       alert("Failed to create invoice");
