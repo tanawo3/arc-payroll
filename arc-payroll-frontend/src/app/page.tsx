@@ -422,12 +422,6 @@ export default function Home() {
         )}
       </main>
 
-      {/* Footer Grid lines */}
-      <div className="h-[1px] w-full bg-[#1e293b] mt-auto"></div>
-      <footer className="w-full py-6 flex justify-between px-8 bg-[#020617] text-[10px] font-mono text-[#64748b] uppercase tracking-widest">
-        <p>Built for Arc Hackathon</p>
-        <p>System Status: <span className="text-[#38bdf8] shadow-[#38bdf8]">Operational</span></p>
-      </footer>
     </div>
   );
 }
