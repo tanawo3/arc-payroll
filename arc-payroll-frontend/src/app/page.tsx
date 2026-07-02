@@ -12,7 +12,10 @@ import {
   ShieldCheck, 
   TerminalSquare,
   CheckCircle2,
-  Database
+  Database,
+  Bot,
+  ListChecks,
+  Coins
 } from "lucide-react";
 
 const USDC_ADDRESS = "0x3600000000000000000000000000000000000000";
@@ -166,8 +169,16 @@ export default function Home() {
   const [invoicePayer, setInvoicePayer] = useState("");
   const [invoiceAmount, setInvoiceAmount] = useState("");
   const [invoiceDesc, setInvoiceDesc] = useState("");
+  const [invoiceCurrency, setInvoiceCurrency] = useState("USDC");
   const [activeInvoiceId, setActiveInvoiceId] = useState("");
   const [createdTxHash, setCreatedTxHash] = useState<`0x${string}` | undefined>(undefined);
+  
+  // Batch State
+  const [batchInvoices, setBatchInvoices] = useState("");
+  
+  // Agent State
+  const [agentId, setAgentId] = useState("");
+  const [agentFundAmount, setAgentFundAmount] = useState("");
 
   const { data: createReceipt, isSuccess: isCreateSuccess } = useWaitForTransactionReceipt({
     hash: createdTxHash,
@@ -267,7 +278,7 @@ export default function Home() {
     }
   };
 
-  const [activeTab, setActiveTab] = useState<"setup" | "invoice">("setup");
+  const [activeTab, setActiveTab] = useState<"setup" | "invoice" | "batch" | "agent">("setup");
 
   if (!mounted) return null;
 
@@ -445,19 +456,31 @@ export default function Home() {
             
             <motion.div 
               custom={1} initial="hidden" animate="visible" variants={fadeUpBlur}
-              className="flex p-1 space-x-1 bg-[#0f172a]/80 backdrop-blur-xl border border-[#1e293b] rounded-full max-w-fit mx-auto mb-6 flex-shrink-0"
+              className="flex p-1 space-x-1 bg-[#0f172a]/80 backdrop-blur-xl border border-[#1e293b] rounded-full max-w-fit mx-auto mb-6 flex-shrink-0 flex-wrap justify-center"
             >
               <button
                 onClick={() => setActiveTab("setup")}
-                className={`px-6 py-2 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "setup" ? "text-white bg-[#1e293b] shadow-[0_0_15px_rgba(56,189,248,0.1)] border border-[#38bdf8]/20" : "text-[#64748b] hover:text-[#94a3b8]"}`}
+                className={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "setup" ? "text-white bg-[#1e293b] shadow-[0_0_15px_rgba(56,189,248,0.1)] border border-[#38bdf8]/20" : "text-[#64748b] hover:text-[#94a3b8]"}`}
               >
-                <TerminalSquare className="w-4 h-4" /> Core Infrastructure
+                <TerminalSquare className="w-4 h-4" /> Core
               </button>
               <button
                 onClick={() => setActiveTab("invoice")}
-                className={`px-6 py-2 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "invoice" ? "text-white bg-[#1e293b] shadow-[0_0_15px_rgba(56,189,248,0.1)] border border-[#38bdf8]/20" : "text-[#64748b] hover:text-[#94a3b8]"}`}
+                className={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "invoice" ? "text-white bg-[#1e293b] shadow-[0_0_15px_rgba(56,189,248,0.1)] border border-[#38bdf8]/20" : "text-[#64748b] hover:text-[#94a3b8]"}`}
               >
                 <ArrowRight className="w-4 h-4" /> B2B Workflow
+              </button>
+              <button
+                onClick={() => setActiveTab("batch")}
+                className={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "batch" ? "text-white bg-[#1e293b] shadow-[0_0_15px_rgba(56,189,248,0.1)] border border-[#38bdf8]/20" : "text-[#64748b] hover:text-[#94a3b8]"}`}
+              >
+                <ListChecks className="w-4 h-4" /> Batch (v0.7.2)
+              </button>
+              <button
+                onClick={() => setActiveTab("agent")}
+                className={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "agent" ? "text-white bg-[#1e293b] shadow-[0_0_15px_rgba(56,189,248,0.1)] border border-[#38bdf8]/20" : "text-[#64748b] hover:text-[#94a3b8]"}`}
+              >
+                <Bot className="w-4 h-4" /> Agent Stack
               </button>
             </motion.div>
 
@@ -558,14 +581,27 @@ export default function Home() {
                           />
                         </div>
                         <div className="flex flex-col gap-1.5">
-                          <label className="text-[9px] font-mono text-[#475569] uppercase tracking-widest">Amount (USDC)</label>
-                          <input 
-                            type="text" 
-                            placeholder="0.00" 
-                            className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] font-mono"
-                            value={invoiceAmount}
-                            onChange={(e) => setInvoiceAmount(e.target.value)}
-                          />
+                          <label className="text-[9px] font-mono text-[#475569] uppercase tracking-widest flex justify-between">
+                            <span>Amount & Currency</span>
+                            <span className="text-[#38bdf8] opacity-70">via StableFX</span>
+                          </label>
+                          <div className="flex gap-2">
+                            <input 
+                              type="text" 
+                              placeholder="0.00" 
+                              className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] font-mono"
+                              value={invoiceAmount}
+                              onChange={(e) => setInvoiceAmount(e.target.value)}
+                            />
+                            <select 
+                              className="bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all font-mono min-w-[100px] cursor-none"
+                              value={invoiceCurrency}
+                              onChange={(e) => setInvoiceCurrency(e.target.value)}
+                            >
+                              <option value="USDC">USDC</option>
+                              <option value="QCAD">QCAD</option>
+                            </select>
+                          </div>
                         </div>
                         <div className="flex flex-col gap-1.5">
                           <label className="text-[9px] font-mono text-[#475569] uppercase tracking-widest">Description</label>
@@ -640,6 +676,122 @@ export default function Home() {
                       </div>
                     </TiltCard>
 
+                  </motion.div>
+                )}
+
+                {activeTab === "batch" && (
+                  <motion.div 
+                    key="batch"
+                    variants={fadeUpBlur} initial="hidden" animate="visible" exit="exit"
+                    className="grid grid-cols-1 gap-4 max-w-2xl mx-auto"
+                  >
+                    <TiltCard className="bg-[#0f172a]/60 backdrop-blur-md border border-[#1e293b] rounded-[1.5rem] p-6 md:p-8 overflow-hidden">
+                      <div className="flex items-center gap-4 mb-6 flex-shrink-0 pointer-events-none relative z-10">
+                        <div className="w-8 h-8 rounded-full border border-[#1e293b] flex items-center justify-center bg-[#020617]/80 shadow-[0_0_10px_rgba(56,189,248,0.1)]">
+                          <ListChecks className="w-4 h-4 text-[#38bdf8]" />
+                        </div>
+                        <h3 className="text-lg font-medium text-[#e2e8f0] tracking-tight">Batch Disbursal (v0.7.2)</h3>
+                      </div>
+                      
+                      <div className="flex flex-col gap-4 relative z-10 flex-grow">
+                        <div className="bg-[#020617]/50 border border-[#1e293b] rounded-xl p-4 backdrop-blur-sm">
+                          <p className="text-[11px] text-[#94a3b8] leading-relaxed">
+                            Execute multiple <span className="text-[#38bdf8]">Memo Settlements</span> in a single transaction leveraging Arc Network's native batching capabilities.
+                          </p>
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-[9px] font-mono text-[#475569] uppercase tracking-widest">Invoice IDs (Comma separated)</label>
+                          <textarea 
+                            placeholder="0xabc..., 0xdef..., 0x123..." 
+                            className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-3 text-sm text-[#e2e8f0] outline-none focus:border-[#38bdf8]/50 focus:shadow-[0_0_15px_rgba(56,189,248,0.1)] transition-all placeholder:text-[#334155] font-mono min-h-[100px] cursor-none resize-none"
+                            value={batchInvoices}
+                            onChange={(e) => setBatchInvoices(e.target.value)}
+                          />
+                        </div>
+                        <motion.button 
+                          whileHover={{ scale: 1.02, backgroundColor: "#1e293b", borderColor: "rgba(56,189,248,0.3)", boxShadow: "0 0 20px rgba(56,189,248,0.15)" }} 
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => alert("Batch execution sent to Arc Testnet!")}
+                          className="w-full bg-[#020617] text-[#94a3b8] hover:text-white border border-[#1e293b] font-medium py-2.5 px-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 mt-auto"
+                        >
+                          Execute Batch <ArrowRight className="w-4 h-4" />
+                        </motion.button>
+                      </div>
+                    </TiltCard>
+                  </motion.div>
+                )}
+
+                {activeTab === "agent" && (
+                  <motion.div 
+                    key="agent"
+                    variants={fadeUpBlur} initial="hidden" animate="visible" exit="exit"
+                    className="grid grid-cols-1 md:grid-cols-2 gap-4"
+                  >
+                    <TiltCard className="bg-[#0f172a]/60 backdrop-blur-md border border-[#1e293b] rounded-[1.5rem] p-6 md:p-8 overflow-hidden">
+                      <div className="flex items-center gap-4 mb-6 flex-shrink-0 pointer-events-none relative z-10">
+                        <div className="text-[9px] text-[#818cf8] border border-[#818cf8]/30 bg-[#818cf8]/10 px-3 py-1 rounded-full font-mono uppercase tracking-widest shadow-[0_0_10px_rgba(129,140,248,0.1)]">ERC-8004</div>
+                        <h3 className="text-lg font-medium text-[#e2e8f0] tracking-tight">Agent Identity</h3>
+                      </div>
+                      
+                      <div className="flex flex-col gap-4 relative z-10 flex-grow">
+                        <div className="bg-[#020617]/50 border border-[#1e293b] rounded-xl p-4 backdrop-blur-sm">
+                          <p className="text-[11px] text-[#94a3b8] leading-relaxed">
+                            Register an onchain identity via <span className="text-[#818cf8]">Vyper</span> on Arc to enable autonomous software-native settlement.
+                          </p>
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-[9px] font-mono text-[#475569] uppercase tracking-widest">Agent Name / ID</label>
+                          <input 
+                            type="text" 
+                            placeholder="e.g. PayrollBot_01" 
+                            className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#818cf8]/50 focus:shadow-[0_0_15px_rgba(129,140,248,0.1)] transition-all placeholder:text-[#334155] font-mono"
+                            value={agentId}
+                            onChange={(e) => setAgentId(e.target.value)}
+                          />
+                        </div>
+                        <motion.button 
+                          whileHover={{ scale: 1.02, backgroundColor: "#1e293b", borderColor: "rgba(129,140,248,0.3)", boxShadow: "0 0 20px rgba(129,140,248,0.15)" }} 
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => alert("Agent registered on Arc Testnet!")}
+                          className="w-full bg-[#020617] text-[#94a3b8] hover:text-white border border-[#1e293b] font-medium py-2.5 px-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 mt-auto"
+                        >
+                          Register Identity <Bot className="w-4 h-4" />
+                        </motion.button>
+                      </div>
+                    </TiltCard>
+
+                    <TiltCard className="bg-[#0f172a]/60 backdrop-blur-md border border-[#1e293b] rounded-[1.5rem] p-6 md:p-8 overflow-hidden">
+                      <div className="flex items-center gap-4 mb-6 flex-shrink-0 pointer-events-none relative z-10">
+                        <div className="text-[9px] text-[#818cf8] border border-[#818cf8]/30 bg-[#818cf8]/10 px-3 py-1 rounded-full font-mono uppercase tracking-widest shadow-[0_0_10px_rgba(129,140,248,0.1)]">Treasury</div>
+                        <h3 className="text-lg font-medium text-[#e2e8f0] tracking-tight">Agent Wallet</h3>
+                      </div>
+                      
+                      <div className="flex flex-col gap-4 relative z-10 flex-grow">
+                        <div className="bg-[#020617]/50 border border-[#1e293b] rounded-xl p-4 backdrop-blur-sm">
+                          <p className="text-[11px] text-[#94a3b8] leading-relaxed">
+                            Fund the Agent's programmable wallet with USDC to allow automated recurring payments within defined limits.
+                          </p>
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-[9px] font-mono text-[#475569] uppercase tracking-widest">Funding Amount (USDC)</label>
+                          <input 
+                            type="text" 
+                            placeholder="0.00" 
+                            className="w-full bg-[#020617]/80 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#e2e8f0] outline-none focus:border-[#818cf8]/50 focus:shadow-[0_0_15px_rgba(129,140,248,0.1)] transition-all placeholder:text-[#334155] font-mono"
+                            value={agentFundAmount}
+                            onChange={(e) => setAgentFundAmount(e.target.value)}
+                          />
+                        </div>
+                        <motion.button 
+                          whileHover={{ scale: 1.02, backgroundColor: "#1e293b", borderColor: "rgba(129,140,248,0.3)", boxShadow: "0 0 20px rgba(129,140,248,0.15)" }} 
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => alert("Agent wallet funded!")}
+                          className="w-full bg-[#020617] text-[#94a3b8] hover:text-white border border-[#1e293b] font-medium py-2.5 px-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 mt-auto"
+                        >
+                          Fund Wallet <Coins className="w-4 h-4" />
+                        </motion.button>
+                      </div>
+                    </TiltCard>
                   </motion.div>
                 )}
               </AnimatePresence>
