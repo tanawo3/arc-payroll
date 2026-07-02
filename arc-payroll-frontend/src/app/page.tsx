@@ -173,12 +173,12 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-[#020617] text-[#94a3b8] font-sans selection:bg-[#334155] selection:text-[#cbd5e1] overflow-hidden flex flex-col relative">
+    <div className="h-screen w-screen bg-[#020617] text-[#94a3b8] font-sans selection:bg-[#334155] selection:text-[#cbd5e1] overflow-hidden flex flex-col relative">
       
-      {/* Premium Minimalist Header */}
+      {/* Premium Minimalist Header - Reduced Padding */}
       <motion.header 
         custom={0} initial="hidden" animate="visible" variants={fadeUp}
-        className="w-full border-b border-[#0f172a] px-8 py-6 flex justify-between items-center bg-[#020617]/90 backdrop-blur-xl sticky top-0 z-50"
+        className="w-full border-b border-[#0f172a] px-8 py-3 flex justify-between items-center bg-[#020617] z-50 flex-shrink-0"
       >
         <div className="flex items-center gap-4">
           <div className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-b from-[#0f172a] to-[#020617] border border-[#1e293b]">
@@ -192,47 +192,47 @@ export default function Home() {
             <p className="text-[10px] text-[#475569] font-mono tracking-widest uppercase">Digital Twin of Finance</p>
           </div>
         </div>
-        <div className="[&_button]:!bg-[#0f172a] [&_button]:!border [&_button]:!border-[#1e293b] [&_button]:!text-[#64748b] [&_button]:!rounded-full [&_button]:!px-6 [&_button]:!py-2 [&_button]:hover:!bg-[#1e293b] [&_button]:hover:!text-[#94a3b8] [&_button]:transition-all">
+        <div className="[&_button]:!bg-[#0f172a] [&_button]:!border [&_button]:!border-[#1e293b] [&_button]:!text-[#64748b] [&_button]:!rounded-full [&_button]:!px-6 [&_button]:!py-1.5 [&_button]:hover:!bg-[#1e293b] [&_button]:hover:!text-[#94a3b8] [&_button]:transition-all">
           <ConnectButton chainStatus="icon" showBalance={false} />
         </div>
       </motion.header>
 
-      <main className="flex-grow flex flex-col items-center justify-center p-6 md:p-12 relative z-10 w-full max-w-7xl mx-auto">
+      <main className="flex-grow flex flex-col items-center justify-center p-4 md:p-6 relative z-10 w-full max-w-7xl mx-auto overflow-hidden">
         
         {!isConnected ? (
           <motion.div 
             custom={2} initial="hidden" animate="visible" variants={fadeUp}
-            className="flex flex-col items-center justify-center text-center space-y-8 max-w-2xl"
+            className="flex flex-col items-center justify-center text-center space-y-6 max-w-2xl"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#1e293b] bg-[#0f172a]/50 text-[#475569] text-xs font-mono mb-4 uppercase tracking-widest">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#1e293b] bg-[#0f172a]/50 text-[#475569] text-xs font-mono mb-2 uppercase tracking-widest">
               <span className="w-1.5 h-1.5 rounded-full bg-[#475569] opacity-50"></span>
               System standby
             </div>
-            <h2 className="text-5xl md:text-7xl font-medium tracking-tighter text-[#64748b] leading-[1.1]">
+            <h2 className="text-4xl md:text-6xl font-medium tracking-tighter text-[#64748b] leading-[1.1]">
               Instant Digital Twin <br/>
               <span className="text-[#334155]">of Your Payroll</span>
             </h2>
-            <p className="text-[#475569] text-lg max-w-lg font-light">
+            <p className="text-[#475569] text-base max-w-lg font-light">
               Connect your wallet to deploy scalable smart contracts and execute decentralized workflows on the Arc Network.
             </p>
           </motion.div>
         ) : (
-          <div className="w-full flex flex-col items-center">
+          <div className="w-full flex flex-col items-center h-full max-h-[85vh] justify-center">
             
-            {/* Wembi Pill Tabs with Muted Colors */}
+            {/* Wembi Pill Tabs - Reduced Margin */}
             <motion.div 
               custom={1} initial="hidden" animate="visible" variants={fadeUp}
-              className="flex p-1 space-x-1 bg-[#0f172a]/40 border border-[#1e293b] rounded-full max-w-fit mx-auto mb-16"
+              className="flex p-1 space-x-1 bg-[#0f172a]/40 border border-[#1e293b] rounded-full max-w-fit mx-auto mb-6 flex-shrink-0"
             >
               <button
                 onClick={() => setActiveTab("setup")}
-                className={`px-8 py-2.5 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "setup" ? "text-[#94a3b8] bg-[#1e293b]" : "text-[#475569] hover:text-[#64748b]"}`}
+                className={`px-6 py-2 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "setup" ? "text-[#94a3b8] bg-[#1e293b]" : "text-[#475569] hover:text-[#64748b]"}`}
               >
                 <TerminalSquare className="w-4 h-4" /> Core Infrastructure
               </button>
               <button
                 onClick={() => setActiveTab("invoice")}
-                className={`px-8 py-2.5 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "invoice" ? "text-[#94a3b8] bg-[#1e293b]" : "text-[#475569] hover:text-[#64748b]"}`}
+                className={`px-6 py-2 text-sm font-medium rounded-full transition-all duration-500 relative z-10 flex items-center gap-2 ${activeTab === "invoice" ? "text-[#94a3b8] bg-[#1e293b]" : "text-[#475569] hover:text-[#64748b]"}`}
               >
                 <ArrowRight className="w-4 h-4" /> B2B Workflow
               </button>
@@ -245,27 +245,27 @@ export default function Home() {
                   <motion.div 
                     key="setup"
                     variants={fadeUp} initial="hidden" animate="visible" exit="exit"
-                    className="grid grid-cols-1 md:grid-cols-2 gap-6"
+                    className="grid grid-cols-1 md:grid-cols-2 gap-4"
                   >
-                    {/* Registry Block */}
-                    <div className="group relative bg-[#0f172a]/40 border border-[#1e293b] hover:border-[#334155] transition-colors duration-500 rounded-[2rem] p-8 md:p-10 flex flex-col h-full overflow-hidden">
-                      <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-[#475569]">
-                        <Database className="w-32 h-32" />
+                    {/* Registry Block - Reduced Paddings */}
+                    <div className="group relative bg-[#0f172a]/40 border border-[#1e293b] hover:border-[#334155] transition-colors duration-500 rounded-[1.5rem] p-6 md:p-8 flex flex-col h-full overflow-hidden">
+                      <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-[#475569]">
+                        <Database className="w-24 h-24" />
                       </div>
-                      <div className="mb-10">
-                        <div className="w-10 h-10 rounded-full border border-[#1e293b] flex items-center justify-center mb-6 bg-[#020617]/50">
+                      <div className="mb-6">
+                        <div className="w-8 h-8 rounded-full border border-[#1e293b] flex items-center justify-center mb-4 bg-[#020617]/50">
                           <Database className="w-4 h-4 text-[#475569]" />
                         </div>
-                        <h3 className="text-xl font-medium text-[#64748b] tracking-tight mb-2">Registry Layer</h3>
-                        <p className="text-[#475569] font-light text-sm">Deploy the central data structure for B2B invoices.</p>
+                        <h3 className="text-lg font-medium text-[#64748b] tracking-tight mb-1">Registry Layer</h3>
+                        <p className="text-[#475569] font-light text-xs">Deploy the central data structure for B2B invoices.</p>
                       </div>
-                      <div className="mt-auto space-y-4 relative z-10">
-                        <div className="flex flex-col gap-2">
-                          <label className="text-[10px] font-mono text-[#334155] uppercase tracking-widest">Contract Address</label>
+                      <div className="mt-auto space-y-3 relative z-10">
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-[9px] font-mono text-[#334155] uppercase tracking-widest">Contract Address</label>
                           <input 
                             type="text" 
                             placeholder="0x..." 
-                            className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-3.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b] font-mono"
+                            className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b] font-mono"
                             value={registryAddress}
                             onChange={(e) => setRegistryAddress(e.target.value)}
                           />
@@ -273,32 +273,32 @@ export default function Home() {
                         <button 
                           onClick={handleDeployRegistry}
                           disabled={isDeploying}
-                          className="w-full bg-[#0f172a] hover:bg-[#1e293b] text-[#64748b] hover:text-[#94a3b8] font-medium py-3.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2 border border-[#1e293b]"
+                          className="w-full bg-[#0f172a] hover:bg-[#1e293b] text-[#64748b] hover:text-[#94a3b8] font-medium py-2.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2 border border-[#1e293b]"
                         >
                           Deploy System <ArrowRight className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
 
-                    {/* Escrow Block */}
-                    <div className="group relative bg-[#0f172a]/40 border border-[#1e293b] hover:border-[#334155] transition-colors duration-500 rounded-[2rem] p-8 md:p-10 flex flex-col h-full overflow-hidden">
-                      <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-[#475569]">
-                        <ShieldCheck className="w-32 h-32" />
+                    {/* Escrow Block - Reduced Paddings */}
+                    <div className="group relative bg-[#0f172a]/40 border border-[#1e293b] hover:border-[#334155] transition-colors duration-500 rounded-[1.5rem] p-6 md:p-8 flex flex-col h-full overflow-hidden">
+                      <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-[#475569]">
+                        <ShieldCheck className="w-24 h-24" />
                       </div>
-                      <div className="mb-10">
-                        <div className="w-10 h-10 rounded-full border border-[#1e293b] flex items-center justify-center mb-6 bg-[#020617]/50">
+                      <div className="mb-6">
+                        <div className="w-8 h-8 rounded-full border border-[#1e293b] flex items-center justify-center mb-4 bg-[#020617]/50">
                           <ShieldCheck className="w-4 h-4 text-[#475569]" />
                         </div>
-                        <h3 className="text-xl font-medium text-[#64748b] tracking-tight mb-2">Escrow Protocol</h3>
-                        <p className="text-[#475569] font-light text-sm">Secure, time-locked USDC payment settlements.</p>
+                        <h3 className="text-lg font-medium text-[#64748b] tracking-tight mb-1">Escrow Protocol</h3>
+                        <p className="text-[#475569] font-light text-xs">Secure, time-locked USDC payment settlements.</p>
                       </div>
-                      <div className="mt-auto space-y-4 relative z-10">
-                        <div className="flex flex-col gap-2">
-                          <label className="text-[10px] font-mono text-[#334155] uppercase tracking-widest">Contract Address</label>
+                      <div className="mt-auto space-y-3 relative z-10">
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-[9px] font-mono text-[#334155] uppercase tracking-widest">Contract Address</label>
                           <input 
                             type="text" 
                             placeholder="0x..." 
-                            className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-3.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b] font-mono"
+                            className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b] font-mono"
                             value={escrowAddress}
                             onChange={(e) => setEscrowAddress(e.target.value)}
                           />
@@ -306,7 +306,7 @@ export default function Home() {
                         <button 
                           onClick={handleDeployEscrow}
                           disabled={isDeploying}
-                          className="w-full bg-[#020617] hover:bg-[#0f172a] text-[#475569] hover:text-[#64748b] border border-[#1e293b] hover:border-[#334155] font-medium py-3.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2"
+                          className="w-full bg-[#020617] hover:bg-[#0f172a] text-[#475569] hover:text-[#64748b] border border-[#1e293b] hover:border-[#334155] font-medium py-2.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2"
                         >
                           Deploy Protocol <ArrowRight className="w-4 h-4" />
                         </button>
@@ -319,86 +319,86 @@ export default function Home() {
                   <motion.div 
                     key="invoice"
                     variants={fadeUp} initial="hidden" animate="visible" exit="exit"
-                    className="w-full space-y-6"
+                    className="w-full space-y-4"
                   >
-                    {/* Invoice Generation */}
-                    <div className="bg-[#0f172a]/40 border border-[#1e293b] rounded-[2rem] p-8 md:p-12 relative overflow-hidden">
-                      <div className="flex items-center gap-4 mb-8">
-                        <div className="text-[10px] text-[#475569] border border-[#1e293b] bg-[#020617]/50 px-3 py-1 rounded-full font-mono uppercase tracking-widest">Step 01</div>
-                        <h3 className="text-xl font-medium text-[#64748b] tracking-tight">Generate Invoice</h3>
+                    {/* Invoice Generation - Reduced Paddings */}
+                    <div className="bg-[#0f172a]/40 border border-[#1e293b] rounded-[1.5rem] p-6 md:p-8 relative overflow-hidden">
+                      <div className="flex items-center gap-4 mb-6">
+                        <div className="text-[9px] text-[#475569] border border-[#1e293b] bg-[#020617]/50 px-3 py-1 rounded-full font-mono uppercase tracking-widest">Step 01</div>
+                        <h3 className="text-lg font-medium text-[#64748b] tracking-tight">Generate Invoice</h3>
                       </div>
                       
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
-                        <div className="flex flex-col gap-2 md:col-span-2">
-                          <label className="text-[10px] font-mono text-[#334155] uppercase tracking-widest">Counterparty Address</label>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
+                        <div className="flex flex-col gap-1.5 md:col-span-2">
+                          <label className="text-[9px] font-mono text-[#334155] uppercase tracking-widest">Counterparty Address</label>
                           <input 
                             type="text" 
                             placeholder="0x..." 
-                            className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-3.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b] font-mono"
+                            className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b] font-mono"
                             value={invoicePayer}
                             onChange={(e) => setInvoicePayer(e.target.value)}
                           />
                         </div>
-                        <div className="flex flex-col gap-2">
-                          <label className="text-[10px] font-mono text-[#334155] uppercase tracking-widest">Amount (USDC)</label>
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-[9px] font-mono text-[#334155] uppercase tracking-widest">Amount (USDC)</label>
                           <input 
                             type="text" 
                             placeholder="0.00" 
-                            className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-3.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b] font-mono"
+                            className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b] font-mono"
                             value={invoiceAmount}
                             onChange={(e) => setInvoiceAmount(e.target.value)}
                           />
                         </div>
-                        <div className="flex flex-col gap-2">
-                          <label className="text-[10px] font-mono text-[#334155] uppercase tracking-widest">Description</label>
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-[9px] font-mono text-[#334155] uppercase tracking-widest">Description</label>
                           <input 
                             type="text" 
                             placeholder="e.g. Q3 Design Retainer" 
-                            className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-3.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b]"
+                            className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b]"
                             value={invoiceDesc}
                             onChange={(e) => setInvoiceDesc(e.target.value)}
                           />
                         </div>
                         <button 
                           onClick={handleCreateInvoice}
-                          className="w-full md:col-span-2 bg-[#0f172a] hover:bg-[#1e293b] text-[#64748b] hover:text-[#94a3b8] font-medium py-3.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2 mt-4 border border-[#1e293b]"
+                          className="w-full md:col-span-2 bg-[#0f172a] hover:bg-[#1e293b] text-[#64748b] hover:text-[#94a3b8] font-medium py-2.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2 mt-2 border border-[#1e293b]"
                         >
                           Execute Generation <ArrowRight className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
 
-                    {/* Memo Payment */}
-                    <div className="bg-[#0f172a]/40 border border-[#1e293b] rounded-[2rem] p-8 md:p-12 relative overflow-hidden">
-                      <div className="flex items-center gap-4 mb-8">
-                        <div className="text-[10px] text-[#475569] border border-[#1e293b] bg-[#020617]/50 px-3 py-1 rounded-full font-mono uppercase tracking-widest">Step 02</div>
-                        <h3 className="text-xl font-medium text-[#64748b] tracking-tight">Memo Settlement</h3>
+                    {/* Memo Payment - Reduced Paddings */}
+                    <div className="bg-[#0f172a]/40 border border-[#1e293b] rounded-[1.5rem] p-6 md:p-8 relative overflow-hidden">
+                      <div className="flex items-center gap-4 mb-6">
+                        <div className="text-[9px] text-[#475569] border border-[#1e293b] bg-[#020617]/50 px-3 py-1 rounded-full font-mono uppercase tracking-widest">Step 02</div>
+                        <h3 className="text-lg font-medium text-[#64748b] tracking-tight">Memo Settlement</h3>
                       </div>
                       
                       {activeInvoiceId && (
                         <motion.div 
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: "auto" }}
-                          className="mb-6 p-4 bg-[#0f172a] border border-[#1e293b] rounded-xl flex items-center gap-4 relative z-10"
+                          className="mb-4 p-3 bg-[#0f172a] border border-[#1e293b] rounded-xl flex items-center gap-3 relative z-10"
                         >
-                          <div className="w-10 h-10 bg-[#020617]/50 rounded-full flex items-center justify-center text-[#475569]">
-                            <CheckCircle2 className="w-5 h-5" />
+                          <div className="w-8 h-8 bg-[#020617]/50 rounded-full flex items-center justify-center text-[#475569]">
+                            <CheckCircle2 className="w-4 h-4" />
                           </div>
                           <div className="overflow-hidden">
-                            <p className="text-[10px] text-[#475569] uppercase font-bold tracking-widest mb-1">Invoice Fetched Automatically</p>
-                            <p className="text-sm text-[#64748b] font-mono truncate">{activeInvoiceId}</p>
+                            <p className="text-[9px] text-[#475569] uppercase font-bold tracking-widest mb-0.5">Invoice Fetched Automatically</p>
+                            <p className="text-xs text-[#64748b] font-mono truncate">{activeInvoiceId}</p>
                           </div>
                         </motion.div>
                       )}
 
-                      <div className="space-y-4 relative z-10">
+                      <div className="space-y-3 relative z-10">
                         {!activeInvoiceId && (
-                          <div className="flex flex-col gap-2">
-                            <label className="text-[10px] font-mono text-[#334155] uppercase tracking-widest">Manual Invoice ID</label>
+                          <div className="flex flex-col gap-1.5">
+                            <label className="text-[9px] font-mono text-[#334155] uppercase tracking-widest">Manual Invoice ID</label>
                             <input 
                               type="text" 
                               placeholder="bytes32 hash" 
-                              className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-3.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b] font-mono"
+                              className="w-full bg-[#020617]/50 border border-[#1e293b] rounded-xl p-2.5 text-sm text-[#94a3b8] outline-none focus:border-[#334155] transition-colors placeholder:text-[#1e293b] font-mono"
                               value={activeInvoiceId}
                               onChange={(e) => setActiveInvoiceId(e.target.value)}
                             />
@@ -406,7 +406,7 @@ export default function Home() {
                         )}
                         <button 
                           onClick={handlePayWithMemo}
-                          className="w-full bg-[#020617] border border-[#1e293b] hover:bg-[#0f172a] hover:border-[#334155] text-[#475569] hover:text-[#64748b] font-medium py-3.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2"
+                          className="w-full bg-[#020617] border border-[#1e293b] hover:bg-[#0f172a] hover:border-[#334155] text-[#475569] hover:text-[#64748b] font-medium py-2.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2"
                         >
                           Process Payment <ArrowRight className="w-4 h-4" />
                         </button>
