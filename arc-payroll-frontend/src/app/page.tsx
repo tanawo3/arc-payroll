@@ -14,7 +14,8 @@ import {
   CheckCircle2, 
   Send,
   Database,
-  Briefcase
+  Briefcase,
+  Globe
 } from "lucide-react";
 
 const USDC_ADDRESS = "0x3600000000000000000000000000000000000000";
