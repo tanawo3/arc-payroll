@@ -33,10 +33,6 @@ const usdcAbi = [{
 function CustomCursor() {
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
-  
-  const springConfig = { damping: 25, stiffness: 700 };
-  const cursorXSpring = useSpring(cursorX, springConfig);
-  const cursorYSpring = useSpring(cursorY, springConfig);
 
   useEffect(() => {
     const moveCursor = (e: MouseEvent) => {
@@ -49,10 +45,10 @@ function CustomCursor() {
 
   return (
     <motion.div
-      className="fixed top-0 left-0 w-8 h-8 rounded-full border border-[#38bdf8]/40 bg-[#38bdf8]/10 pointer-events-none z-[9999] hidden md:block"
+      className="fixed top-0 left-0 w-8 h-8 rounded-full border border-[#38bdf8]/80 bg-[#38bdf8]/20 pointer-events-none z-[9999] hidden md:block"
       style={{
-        x: cursorXSpring,
-        y: cursorYSpring,
+        x: cursorX,
+        y: cursorY,
       }}
     />
   );
