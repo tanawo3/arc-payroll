@@ -152,13 +152,15 @@ export default function Home() {
   };
 
 
+  const [activeTab, setActiveTab] = useState<"setup" | "invoice">("setup");
+
   return (
     <div className="min-h-screen bg-[#050505] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900/20 via-[#050505] to-[#050505] text-white p-6 md:p-12 relative overflow-hidden">
       {/* Background Orbs */}
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-[120px] pointer-events-none"></div>
       <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-[120px] pointer-events-none"></div>
 
-      <main className="max-w-5xl mx-auto space-y-12 relative z-10">
+      <main className="max-w-4xl mx-auto space-y-12 relative z-10">
         <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-8 border-b border-white/5">
           <div>
             <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent drop-shadow-sm mb-2">
@@ -181,124 +183,150 @@ export default function Home() {
             <p className="text-xl text-zinc-400 font-medium">Please connect your wallet to continue</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Setup / Deployment */}
-            <div className="group relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl hover:border-white/20 transition-all duration-500">
-              <div className="absolute -inset-1 bg-gradient-to-r from-blue-500 to-purple-600 rounded-[2rem] blur-xl opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none"></div>
-              
-              <div className="relative z-10 space-y-8">
-                <div>
-                  <h2 className="text-2xl font-bold text-white mb-2 flex items-center gap-3">
-                    <span className="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-sm">1</span>
-                    System Setup
-                  </h2>
-                  <p className="text-zinc-400 text-sm">Deploy your smart contracts on Arc Testnet</p>
-                </div>
-                
-                <div className="space-y-6">
-                  <div className="space-y-3">
-                    <button 
-                      onClick={handleDeployRegistry}
-                      disabled={isDeploying}
-                      className="w-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-semibold py-3.5 px-4 rounded-xl shadow-[0_0_20px_rgba(37,99,235,0.2)] hover:shadow-[0_0_30px_rgba(37,99,235,0.4)] transition-all duration-300 transform hover:-translate-y-0.5"
-                    >
-                      Deploy Invoice Registry
-                    </button>
-                    <input 
-                      type="text" 
-                      placeholder="Paste Registry Address Here" 
-                      className="w-full bg-black/40 border border-white/10 rounded-xl p-3.5 text-sm text-zinc-300 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all duration-300 placeholder:text-zinc-600 shadow-inner"
-                      value={registryAddress}
-                      onChange={(e) => setRegistryAddress(e.target.value)}
-                    />
-                  </div>
-
-                  <div className="space-y-3 pt-2">
-                    <button 
-                      onClick={handleDeployEscrow}
-                      disabled={isDeploying}
-                      className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold py-3.5 px-4 rounded-xl shadow-[0_0_20px_rgba(79,70,229,0.2)] hover:shadow-[0_0_30px_rgba(79,70,229,0.4)] transition-all duration-300 transform hover:-translate-y-0.5"
-                    >
-                      Deploy Payroll Escrow
-                    </button>
-                    <input 
-                      type="text" 
-                      placeholder="Paste Escrow Address Here" 
-                      className="w-full bg-black/40 border border-white/10 rounded-xl p-3.5 text-sm text-zinc-300 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all duration-300 placeholder:text-zinc-600 shadow-inner"
-                      value={escrowAddress}
-                      onChange={(e) => setEscrowAddress(e.target.value)}
-                    />
-                  </div>
-                </div>
-              </div>
+          <div className="space-y-8">
+            {/* Tabs */}
+            <div className="flex p-1 space-x-1 bg-white/5 backdrop-blur-md rounded-xl max-w-sm mx-auto border border-white/10">
+              <button
+                onClick={() => setActiveTab("setup")}
+                className={`w-full py-2.5 text-sm font-medium rounded-lg transition-all duration-300 ${activeTab === "setup" ? "bg-white/10 text-white shadow-sm" : "text-zinc-400 hover:text-zinc-200 hover:bg-white/5"}`}
+              >
+                1. System Setup
+              </button>
+              <button
+                onClick={() => setActiveTab("invoice")}
+                className={`w-full py-2.5 text-sm font-medium rounded-lg transition-all duration-300 ${activeTab === "invoice" ? "bg-white/10 text-white shadow-sm" : "text-zinc-400 hover:text-zinc-200 hover:bg-white/5"}`}
+              >
+                2. Invoicing Flow
+              </button>
             </div>
 
-            {/* Workflow */}
-            <div className="group relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl hover:border-white/20 transition-all duration-500">
-              <div className="absolute -inset-1 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-[2rem] blur-xl opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none"></div>
+            <div className="group relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8 md:p-12 shadow-2xl transition-all duration-500 max-w-3xl mx-auto">
               
-              <div className="relative z-10 space-y-8">
-                <div>
-                  <h2 className="text-2xl font-bold text-white mb-2 flex items-center gap-3">
-                    <span className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm">2</span>
-                    B2B Invoice Flow
-                  </h2>
-                  <p className="text-zinc-400 text-sm">Create on-chain invoices and pay via Memo</p>
-                </div>
-                
-                <div className="space-y-4">
-                  <div className="bg-black/20 rounded-2xl p-5 border border-white/5 space-y-4">
-                    <h3 className="text-sm font-semibold text-zinc-300 uppercase tracking-wider mb-2">Issue Invoice</h3>
-                    <input 
-                      type="text" 
-                      placeholder="Payer Address (0x...)" 
-                      className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-zinc-300 outline-none focus:border-white/30 transition-all duration-300 placeholder:text-zinc-600"
-                      value={invoicePayer}
-                      onChange={(e) => setInvoicePayer(e.target.value)}
-                    />
-                    <div className="flex gap-4">
-                      <input 
-                        type="text" 
-                        placeholder="Amount (USDC)" 
-                        className="w-1/2 bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-zinc-300 outline-none focus:border-white/30 transition-all duration-300 placeholder:text-zinc-600"
-                        value={invoiceAmount}
-                        onChange={(e) => setInvoiceAmount(e.target.value)}
-                      />
-                      <input 
-                        type="text" 
-                        placeholder="Description" 
-                        className="w-1/2 bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-zinc-300 outline-none focus:border-white/30 transition-all duration-300 placeholder:text-zinc-600"
-                        value={invoiceDesc}
-                        onChange={(e) => setInvoiceDesc(e.target.value)}
-                      />
+              {activeTab === "setup" && (
+                <div className="relative z-10 space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                  <div className="text-center">
+                    <div className="w-12 h-12 mx-auto rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center mb-4">
+                      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
                     </div>
-                    <button 
-                      onClick={handleCreateInvoice}
-                      className="w-full bg-white/90 hover:bg-white text-black font-semibold py-3 px-4 rounded-xl shadow-[0_0_20px_rgba(255,255,255,0.1)] hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] transition-all duration-300 transform hover:-translate-y-0.5 mt-2"
-                    >
-                      Create On-Chain Invoice
-                    </button>
+                    <h2 className="text-2xl font-bold text-white mb-2">Configure Contracts</h2>
+                    <p className="text-zinc-400 text-sm">Deploy or attach your smart contracts on Arc Testnet to get started.</p>
                   </div>
+                  
+                  <div className="space-y-8">
+                    <div className="bg-black/20 rounded-2xl p-6 border border-white/5 space-y-4">
+                      <div className="flex justify-between items-center mb-2">
+                        <h3 className="text-sm font-semibold text-blue-400 uppercase tracking-wider">Invoice Registry</h3>
+                      </div>
+                      <input 
+                        type="text" 
+                        placeholder="Paste Registry Address Here" 
+                        className="w-full bg-black/40 border border-white/10 rounded-xl p-4 text-sm text-zinc-300 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all duration-300 placeholder:text-zinc-600 shadow-inner"
+                        value={registryAddress}
+                        onChange={(e) => setRegistryAddress(e.target.value)}
+                      />
+                      <button 
+                        onClick={handleDeployRegistry}
+                        disabled={isDeploying}
+                        className="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-white font-medium py-3.5 px-4 rounded-xl transition-all duration-300"
+                      >
+                        Deploy New Registry
+                      </button>
+                    </div>
 
-                  <div className="bg-black/20 rounded-2xl p-5 border border-white/5 space-y-4 mt-4 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-bl-full blur-xl pointer-events-none"></div>
-                    <h3 className="text-sm font-semibold text-emerald-400 uppercase tracking-wider mb-2 relative z-10">Pay with Arc Memo</h3>
-                    <input 
-                      type="text" 
-                      placeholder="Invoice ID (bytes32)" 
-                      className="w-full relative z-10 bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-zinc-300 outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all duration-300 placeholder:text-zinc-600"
-                      value={activeInvoiceId}
-                      onChange={(e) => setActiveInvoiceId(e.target.value)}
-                    />
-                    <button 
-                      onClick={handlePayWithMemo}
-                      className="w-full relative z-10 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-semibold py-3 px-4 rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.5)] transition-all duration-300 transform hover:-translate-y-0.5 mt-2"
-                    >
-                      Pay & Attach Memo Log
-                    </button>
+                    <div className="bg-black/20 rounded-2xl p-6 border border-white/5 space-y-4">
+                      <div className="flex justify-between items-center mb-2">
+                        <h3 className="text-sm font-semibold text-indigo-400 uppercase tracking-wider">Payroll Escrow</h3>
+                      </div>
+                      <input 
+                        type="text" 
+                        placeholder="Paste Escrow Address Here" 
+                        className="w-full bg-black/40 border border-white/10 rounded-xl p-4 text-sm text-zinc-300 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all duration-300 placeholder:text-zinc-600 shadow-inner"
+                        value={escrowAddress}
+                        onChange={(e) => setEscrowAddress(e.target.value)}
+                      />
+                      <button 
+                        onClick={handleDeployEscrow}
+                        disabled={isDeploying}
+                        className="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-white font-medium py-3.5 px-4 rounded-xl transition-all duration-300"
+                      >
+                        Deploy New Escrow
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
+
+              {activeTab === "invoice" && (
+                <div className="relative z-10 space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                  <div className="absolute -inset-10 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-[3rem] blur-2xl opacity-5 pointer-events-none"></div>
+
+                  <div className="text-center relative z-10">
+                    <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-4">
+                      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    </div>
+                    <h2 className="text-2xl font-bold text-white mb-2">B2B Invoice Flow</h2>
+                    <p className="text-zinc-400 text-sm">Create on-chain invoices and settle them via Arc Memo.</p>
+                  </div>
+                  
+                  <div className="space-y-6 relative z-10">
+                    <div className="bg-black/20 rounded-2xl p-6 border border-white/5 space-y-5">
+                      <h3 className="text-sm font-semibold text-zinc-300 uppercase tracking-wider mb-2">1. Issue Invoice</h3>
+                      <input 
+                        type="text" 
+                        placeholder="Payer Address (0x...)" 
+                        className="w-full bg-black/40 border border-white/10 rounded-xl p-4 text-sm text-zinc-300 outline-none focus:border-white/30 transition-all duration-300 placeholder:text-zinc-600 shadow-inner"
+                        value={invoicePayer}
+                        onChange={(e) => setInvoicePayer(e.target.value)}
+                      />
+                      <div className="flex gap-4">
+                        <input 
+                          type="text" 
+                          placeholder="Amount (USDC)" 
+                          className="w-1/2 bg-black/40 border border-white/10 rounded-xl p-4 text-sm text-zinc-300 outline-none focus:border-white/30 transition-all duration-300 placeholder:text-zinc-600 shadow-inner"
+                          value={invoiceAmount}
+                          onChange={(e) => setInvoiceAmount(e.target.value)}
+                        />
+                        <input 
+                          type="text" 
+                          placeholder="Description" 
+                          className="w-1/2 bg-black/40 border border-white/10 rounded-xl p-4 text-sm text-zinc-300 outline-none focus:border-white/30 transition-all duration-300 placeholder:text-zinc-600 shadow-inner"
+                          value={invoiceDesc}
+                          onChange={(e) => setInvoiceDesc(e.target.value)}
+                        />
+                      </div>
+                      <button 
+                        onClick={handleCreateInvoice}
+                        className="w-full bg-white/90 hover:bg-white text-black font-semibold py-4 px-4 rounded-xl shadow-[0_0_20px_rgba(255,255,255,0.1)] hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] transition-all duration-300 transform hover:-translate-y-0.5 mt-2"
+                      >
+                        Create On-Chain Invoice
+                      </button>
+                    </div>
+
+                    <div className="bg-black/20 rounded-2xl p-6 border border-emerald-500/20 space-y-5 mt-4 relative overflow-hidden">
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-bl-full blur-xl pointer-events-none"></div>
+                      <h3 className="text-sm font-semibold text-emerald-400 uppercase tracking-wider mb-2 relative z-10">2. Pay with Arc Memo</h3>
+                      <input 
+                        type="text" 
+                        placeholder="Invoice ID (bytes32)" 
+                        className="w-full relative z-10 bg-black/40 border border-emerald-500/20 rounded-xl p-4 text-sm text-emerald-100 outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all duration-300 placeholder:text-emerald-900/50 shadow-inner"
+                        value={activeInvoiceId}
+                        onChange={(e) => setActiveInvoiceId(e.target.value)}
+                      />
+                      <button 
+                        onClick={handlePayWithMemo}
+                        className="w-full relative z-10 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-semibold py-4 px-4 rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.5)] transition-all duration-300 transform hover:-translate-y-0.5 mt-2"
+                      >
+                        Pay & Attach Memo Log
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}
