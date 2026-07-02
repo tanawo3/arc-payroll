@@ -329,8 +329,72 @@ export default function Home() {
             <p className="text-[10px] text-[#38bdf8] font-mono tracking-widest uppercase opacity-80">Digital Twin of Finance</p>
           </div>
         </div>
-        <div className="[&_button]:!bg-[#0f172a] [&_button]:!border [&_button]:!border-[#1e293b] [&_button]:!text-[#94a3b8] [&_button]:!rounded-full [&_button]:!px-6 [&_button]:!py-1.5 [&_button]:hover:!bg-[#1e293b] [&_button]:hover:!text-white [&_button]:transition-all [&_button]:hover:!border-[#38bdf8]/50 [&_button]:hover:!shadow-[0_0_15px_rgba(56,189,248,0.2)]">
-          <ConnectButton chainStatus="icon" showBalance={false} />
+        <div>
+          <ConnectButton.Custom>
+            {({
+              account,
+              chain,
+              openAccountModal,
+              openChainModal,
+              openConnectModal,
+              authenticationStatus,
+              mounted,
+            }) => {
+              const ready = mounted && authenticationStatus !== 'loading';
+              const connected = ready && account && chain && (!authenticationStatus || authenticationStatus === 'authenticated');
+
+              return (
+                <div
+                  {...(!ready && {
+                    'aria-hidden': true,
+                    'style': {
+                      opacity: 0,
+                      pointerEvents: 'none',
+                      userSelect: 'none',
+                    },
+                  })}
+                >
+                  {(() => {
+                    if (!connected) {
+                      return (
+                        <button 
+                          onClick={openConnectModal} 
+                          type="button"
+                          className="bg-[#0f172a] border border-[#1e293b] text-[#94a3b8] rounded-full px-6 py-1.5 hover:bg-[#1e293b] hover:text-white transition-all hover:border-[#38bdf8]/50 hover:shadow-[0_0_15px_rgba(56,189,248,0.2)] font-medium text-sm"
+                        >
+                          Connect Wallet
+                        </button>
+                      );
+                    }
+
+                    if (chain.unsupported) {
+                      return (
+                        <button onClick={openChainModal} type="button" className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-full px-6 py-1.5 hover:bg-red-500/20 transition-all font-medium text-sm">
+                          Wrong network
+                        </button>
+                      );
+                    }
+
+                    return (
+                      <div style={{ display: 'flex', gap: 12 }}>
+                        <button
+                          onClick={openAccountModal}
+                          type="button"
+                          className="bg-[#0f172a] border border-[#1e293b] text-[#e2e8f0] rounded-full pl-2 pr-4 py-1.5 hover:bg-[#1e293b] hover:text-white transition-all hover:border-[#38bdf8]/50 hover:shadow-[0_0_15px_rgba(56,189,248,0.2)] flex items-center gap-2 font-medium"
+                        >
+                          <div className="w-6 h-6 rounded-full flex items-center justify-center bg-[#020617] border border-[#1e293b]">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 text-[#38bdf8]"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                          </div>
+                          <span className="font-mono text-sm tracking-tight">{account.displayName}</span>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 text-[#64748b] ml-1"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                      </div>
+                    );
+                  })()}
+                </div>
+              );
+            }}
+          </ConnectButton.Custom>
         </div>
       </motion.header>
 
