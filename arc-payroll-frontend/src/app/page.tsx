@@ -34,6 +34,11 @@ const usdcAbi = [{
 
 export default function Home() {
   const { isConnected } = useAccount();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Deployment states
   const [registryAddress, setRegistryAddress] = useState<string>("");
@@ -153,6 +158,8 @@ export default function Home() {
   };
 
   const [activeTab, setActiveTab] = useState<"setup" | "invoice">("setup");
+
+  if (!mounted) return null;
 
   return (
     <div className="min-h-screen bg-[#022c22] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#064e3b] via-[#022c22] to-[#011b15] text-white p-6 md:p-12 relative overflow-hidden font-sans">
