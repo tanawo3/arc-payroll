@@ -319,17 +319,17 @@ export default function Home() {
                   <motion.div 
                     key="invoice"
                     variants={fadeUp} initial="hidden" animate="visible" exit="exit"
-                    className="w-full space-y-4"
+                    className="grid grid-cols-1 md:grid-cols-2 gap-4"
                   >
                     {/* Invoice Generation - Reduced Paddings */}
-                    <div className="bg-[#0f172a]/40 border border-[#1e293b] rounded-[1.5rem] p-6 md:p-8 relative overflow-hidden">
+                    <div className="bg-[#0f172a]/40 border border-[#1e293b] rounded-[1.5rem] p-6 md:p-8 relative overflow-hidden flex flex-col h-full">
                       <div className="flex items-center gap-4 mb-6">
                         <div className="text-[9px] text-[#475569] border border-[#1e293b] bg-[#020617]/50 px-3 py-1 rounded-full font-mono uppercase tracking-widest">Step 01</div>
                         <h3 className="text-lg font-medium text-[#64748b] tracking-tight">Generate Invoice</h3>
                       </div>
                       
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
-                        <div className="flex flex-col gap-1.5 md:col-span-2">
+                      <div className="flex flex-col gap-4 relative z-10 mt-auto">
+                        <div className="flex flex-col gap-1.5">
                           <label className="text-[9px] font-mono text-[#334155] uppercase tracking-widest">Counterparty Address</label>
                           <input 
                             type="text" 
@@ -361,7 +361,7 @@ export default function Home() {
                         </div>
                         <button 
                           onClick={handleCreateInvoice}
-                          className="w-full md:col-span-2 bg-[#0f172a] hover:bg-[#1e293b] text-[#64748b] hover:text-[#94a3b8] font-medium py-2.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2 mt-2 border border-[#1e293b]"
+                          className="w-full bg-[#0f172a] hover:bg-[#1e293b] text-[#64748b] hover:text-[#94a3b8] font-medium py-2.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2 mt-2 border border-[#1e293b]"
                         >
                           Execute Generation <ArrowRight className="w-4 h-4" />
                         </button>
@@ -369,7 +369,7 @@ export default function Home() {
                     </div>
 
                     {/* Memo Payment - Reduced Paddings */}
-                    <div className="bg-[#0f172a]/40 border border-[#1e293b] rounded-[1.5rem] p-6 md:p-8 relative overflow-hidden">
+                    <div className="bg-[#0f172a]/40 border border-[#1e293b] rounded-[1.5rem] p-6 md:p-8 relative overflow-hidden flex flex-col h-full">
                       <div className="flex items-center gap-4 mb-6">
                         <div className="text-[9px] text-[#475569] border border-[#1e293b] bg-[#020617]/50 px-3 py-1 rounded-full font-mono uppercase tracking-widest">Step 02</div>
                         <h3 className="text-lg font-medium text-[#64748b] tracking-tight">Memo Settlement</h3>
@@ -385,13 +385,13 @@ export default function Home() {
                             <CheckCircle2 className="w-4 h-4" />
                           </div>
                           <div className="overflow-hidden">
-                            <p className="text-[9px] text-[#475569] uppercase font-bold tracking-widest mb-0.5">Invoice Fetched Automatically</p>
+                            <p className="text-[9px] text-[#475569] uppercase font-bold tracking-widest mb-0.5">Invoice Fetched</p>
                             <p className="text-xs text-[#64748b] font-mono truncate">{activeInvoiceId}</p>
                           </div>
                         </motion.div>
                       )}
 
-                      <div className="space-y-3 relative z-10">
+                      <div className="flex flex-col gap-3 relative z-10 mt-auto">
                         {!activeInvoiceId && (
                           <div className="flex flex-col gap-1.5">
                             <label className="text-[9px] font-mono text-[#334155] uppercase tracking-widest">Manual Invoice ID</label>
@@ -406,7 +406,7 @@ export default function Home() {
                         )}
                         <button 
                           onClick={handlePayWithMemo}
-                          className="w-full bg-[#020617] border border-[#1e293b] hover:bg-[#0f172a] hover:border-[#334155] text-[#475569] hover:text-[#64748b] font-medium py-2.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2"
+                          className="w-full bg-[#020617] border border-[#1e293b] hover:bg-[#0f172a] hover:border-[#334155] text-[#475569] hover:text-[#64748b] font-medium py-2.5 px-4 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2 mt-auto"
                         >
                           Process Payment <ArrowRight className="w-4 h-4" />
                         </button>
