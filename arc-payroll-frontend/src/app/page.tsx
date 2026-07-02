@@ -315,8 +315,9 @@ export default function Home() {
       >
         <div className="flex items-center gap-4 group cursor-pointer">
           <motion.div 
-            whileHover={{ rotate: 180, scale: 1.1, boxShadow: "0px 0px 20px rgba(56, 189, 248, 0.2)" }} 
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            whileHover={{ y: -2, scale: 1.05, boxShadow: "0px 8px 25px rgba(56, 189, 248, 0.3)" }} 
+            whileTap={{ scale: 0.95 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-b from-[#0f172a] to-[#020617] border border-[#1e293b]"
           >
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-5 h-5">
