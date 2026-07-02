@@ -12,8 +12,8 @@ This platform solves this by splitting the architecture into a verifiable on-cha
 ## Architecture
 
 1. **Smart Contracts (`arc-payroll-contracts`)**:
-   - `InvoiceRegistry.sol`: Generates deterministic `invoiceId`s (bytes32).
-   - `PayrollEscrow.sol`: Manages USDC escrows and payment scheduling.
+   - `InvoiceRegistry.sol` (Deployed at: `0x285c1CF0BC69E0419B10e950EF404d307c1a6216`): Generates deterministic `invoiceId`s (bytes32).
+   - `PayrollEscrow.sol` (Deployed at: `0xA8cB200b2d8e5Bd8efC16769ffe4551441988C33`): Manages USDC escrows and payment scheduling.
    - *Note: Escrow contracts do NOT call `Memo.memo` internally to prevent reverts.*
 
 2. **Frontend (`arc-payroll-frontend`)**:
