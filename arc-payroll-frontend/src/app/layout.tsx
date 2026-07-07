@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 import { Providers } from "./Providers";
 
 export const metadata: Metadata = {
-  title: "Arc Payroll Platform",
-  description: "Global Web3 Payroll & Invoicing Platform on Arc",
+  title: "ARC | Terminal",
+  description: "Digital Twin of Finance on the Arc Network",
 };
 
 export default function RootLayout({

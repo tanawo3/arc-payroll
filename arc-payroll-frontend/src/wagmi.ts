@@ -1,5 +1,4 @@
-import { getDefaultConfig } from '@rainbow-me/rainbowkit';
-import { http } from 'wagmi';
+import { http, createConfig } from 'wagmi';
 import { defineChain } from 'viem';
 
 export const arcTestnet = defineChain({
@@ -14,10 +13,9 @@ export const arcTestnet = defineChain({
   },
 });
 
-export const config = getDefaultConfig({
-  appName: 'Arc Payroll',
-  projectId: 'YOUR_PROJECT_ID', // Replaced with a dummy ID
+export const config = createConfig({
   chains: [arcTestnet],
+  multiInjectedProviderDiscovery: false,
   transports: {
     [arcTestnet.id]: http(),
   },

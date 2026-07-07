@@ -1,0 +1,5 @@
+# Ignore system and agent configuration files
+.agents/
+skills-lock.json
+%TEMP%/
+.DS_Store

@@ -3,60 +3,58 @@
 import * as React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { WagmiProvider } from 'wagmi';
-import { RainbowKitProvider, darkTheme, AvatarComponent } from '@rainbow-me/rainbowkit';
-import '@rainbow-me/rainbowkit/styles.css';
+import { DynamicContextProvider } from '@dynamic-labs/sdk-react-core';
+import { EthereumWalletConnectors } from '@dynamic-labs/ethereum';
+import { DynamicWagmiConnector } from '@dynamic-labs/wagmi-connector';
 import { config } from '../wagmi';
 
 const queryClient = new QueryClient();
 
-const customTheme = darkTheme({
-  accentColor: '#1e293b',
-  accentColorForeground: '#94a3b8',
-  borderRadius: 'large',
-});
-
-// Deep customization to match Stealth Dark Mode
-customTheme.colors.connectButtonBackground = '#0f172a';
-customTheme.colors.connectButtonInnerBackground = '#020617';
-customTheme.colors.connectButtonText = '#64748b';
-customTheme.colors.modalBackground = '#0f172a';
-customTheme.colors.modalBorder = '#1e293b';
-customTheme.colors.profileAction = '#0f172a';
-customTheme.colors.profileActionHover = '#1e293b';
-customTheme.colors.profileForeground = '#020617';
-customTheme.colors.closeButtonBackground = '#1e293b';
-customTheme.radii.connectButton = '9999px';
-
-const CustomAvatar: AvatarComponent = ({ size }) => {
-  return (
-    <div
-      style={{
-        backgroundColor: '#020617',
-        borderRadius: 999,
-        height: size,
-        width: size,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        border: '1px solid #1e293b'
-      }}
-    >
-      <svg width={size / 2} height={size / 2} viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-        <circle cx="12" cy="7" r="4"></circle>
-      </svg>
-    </div>
-  );
-};
-
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <WagmiProvider config={config}>
-      <QueryClientProvider client={queryClient}>
-        <RainbowKitProvider theme={customTheme} avatar={CustomAvatar}>
-          {children}
-        </RainbowKitProvider>
-      </QueryClientProvider>
-    </WagmiProvider>
+    <DynamicContextProvider
+      settings={{
+        environmentId: '2762a57b-faa4-41ce-9f16-abff9300e2c9',
+        walletConnectors: [EthereumWalletConnectors],
+        overrides: {
+          evmNetworks: [
+            {
+              blockExplorerUrls: ['https://testnet.arcscan.app'],
+              chainId: 5042002,
+              chainName: 'Arc Testnet',
+              iconUrls: [],
+              name: 'Arc Testnet',
+              nativeCurrency: { decimals: 18, name: 'USDC', symbol: 'USDC', iconUrl: '' },
+              networkId: 5042002,
+              rpcUrls: ['https://rpc.testnet.arc.network'],
+              vanityName: 'Arc Testnet',
+            },
+          ],
+        },
+        cssOverrides: `
+          .dynamic-widget-inline-controls {
+            background: transparent !important;
+          }
+          .dynamic-widget-modal {
+            background: #000000 !important;
+            border: 1px solid rgba(255,255,255,0.1) !important;
+            border-radius: 24px !important;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 20px 60px rgba(0,0,0,0.9) !important;
+          }
+          .dynamic-widget-modal * {
+            font-family: inherit !important;
+          }
+        `,
+      }}
+      theme="dark"
+    >
+      <WagmiProvider config={config}>
+        <QueryClientProvider client={queryClient}>
+          <DynamicWagmiConnector>
+            {children}
+          </DynamicWagmiConnector>
+        </QueryClientProvider>
+      </WagmiProvider>
+    </DynamicContextProvider>
   );
 }
